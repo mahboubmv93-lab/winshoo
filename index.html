@@ -566,7 +566,7 @@ function dealRoles(sc,people,rnd=Math.random){
  return people.map((p,i)=>({...p,role:sh[i].name,team:sh[i].team,desc:sh[i].desc,img:sh[i].img}));
 }
 let S=null;const KEY='winclub-demo-v15';
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(window.__WS){S=window.__WS.state;S.session=window.__WS.session}else{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
 if(!S||!S.players)S=seed();
 if(!S.live){S.live={};S.reports=S.reports||[];try{seedLive()}catch(e){}}
 if(!S.cafes){S.cafes=[];try{const used=new Set();const nid=()=>{let v;do{v='Winc'+String(Math.floor(Math.random()*1e6)).padStart(6,'0')}while(used.has(v));used.add(v);return v};
@@ -574,7 +574,7 @@ if(!S.cafes){S.cafes=[];try{const used=new Set();const nid=()=>{let v;do{v='Winc
  S.games.forEach(g=>{const h=S.hosts.find(x=>x.id===g.hostId);if(h&&h.cafeId){g.cafeId=h.cafeId}});
  S.cafes.forEach(c=>c.likes=S.hosts.filter(h=>h.cafeId===c.id).reduce((a,h)=>a+(h.likes||0),0))}catch(e){}save()}
 if(!S.rates){S.rates=[];try{S.hosts.forEach((h,i)=>{if(h.likes==null)h.likes=S.games.filter(g=>g.hostId===h.id).length*3+7*i});const p=S.players[2];if(p){const seen=new Set();S.games.filter(g=>g.players.some(x=>x.pid===p.id)).sort((a,b)=>b.date-a.date).forEach(g=>{if(seen.size<2&&!seen.has(g.hostId)){seen.add(g.hostId);S.rates.push({id:'RT'+g.id,pid:p.id,hostId:g.hostId,gameId:g.id,date:g.date,status:'pending'})}})}}catch(e){}save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('حافظه‌ی مرورگر پر است')}}
+function save(){if(window.__WS){wsSave();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('حافظه‌ی مرورگر پر است')}}
 save();
 
 /* ---------- stats ---------- */
@@ -622,7 +622,7 @@ const avatar=(o,c='')=>o&&o.photo?`<img class="av ${c}" src="${photoSrc(o.photo)
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
 function modal(html){const L=$('#layer');L.innerHTML=`<div class="modal"><div class="card">${html}<p></p><button class="btn" id="mc">بستن</button></div></div>`;$('#mc').onclick=()=>L.innerHTML='';L.firstChild.onclick=e=>{if(e.target===L.firstChild)L.innerHTML=''}}
 const me=()=>S.session;
-function logout(){S.session=null;save();location.hash='home'}
+function logout(){if(window.__WS){wsLogout();return}S.session=null;save();location.hash='home'}
 async function shrink(file){const url=URL.createObjectURL(file);const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});const c=document.createElement('canvas'),z=Math.min(1,320/Math.max(im.width,im.height));c.width=im.width*z;c.height=im.height*z;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.82)}
 const imgOf=k=>k&&k.startsWith('data:')?k:IMG(k||'br3');
 
@@ -826,7 +826,7 @@ function bindLogin(){
  $$('[data-role]').forEach(x=>x.onclick=()=>{auth={mode:auth.mode==='fp'?'in':(auth.mode||'in'),role:x.dataset.role,step:1};render()});
  $$('[data-amd]').forEach(x=>x.onclick=e=>{e.preventDefault();auth={mode:x.dataset.amd,role:auth.role||'p',step:1};history.replaceState(null,'',x.dataset.amd==='up'?'#signup':'#login');render()});
  const enter=a=>{const h=a.h,p=a.p,c=a.c;if((h&&!h.active)||(p&&p.banned)||(c&&c.banned)){toast('حساب شما توسط مدیر سایت مسدود شده است. با پشتیبانی تماس بگیرید.');return}auth={mode:'in',role:auth.role};if(c){S.session={type:'cafe',id:c.id,name:c.name};save();location.hash='cafe'}else if(h){S.session={type:'host',id:h.id,name:h.name};save();location.hash='host'}else{S.session={type:'player',id:p.id,name:p.name};save();location.hash='me'}};
- const fi=$('#fi');if(fi)fi.onsubmit=e=>{e.preventDefault();const ph=en($('#ph').value).replace(/\D/g,''),pw=$('#pw').value;
+ const fi=$('#fi');if(fi)fi.onsubmit=e=>{e.preventDefault();const ph=en($('#ph').value).replace(/\D/g,''),pw=$('#pw').value;if(window.__WS){wsLogin(auth.role||'p',ph,pw);return}
   const R=auth.role||'p',h=R==='h'?S.hosts.find(x=>x.phone===ph):null,p=R==='p'?S.players.find(x=>x.phone===ph):null,c=R==='c'?(S.cafes||[]).find(x=>x.phone===ph):null;
   if(!h&&!p&&!c){toast(R==='h'?'گرداننده‌ای با این شماره پیدا نشد. ثبت‌نام گرداننده کنید.':R==='c'?'کافه‌ای با این شماره پیدا نشد. کافه‌ی خود را ثبت کنید.':'بازیکنی با این شماره پیدا نشد. ثبت‌نام کنید.');return}
   if((h||p||c).pw!==hp(pw)){toast('رمز عبور اشتباه است');return}
@@ -840,6 +840,7 @@ function bindLogin(){
   if(pw.length<6)return bad('رمز عبور باید حداقل ۶ کاراکتر باشد.');
   if(pw!==pw2)return bad('رمز عبور و تکرار آن یکی نیستند.');
   if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return bad('ایمیل معتبر نیست. اگر نمی‌خواهید، خالی بگذارید.');
+  if(window.__WS){wsSignup({role:'p',name,phone:ph,city,email:em,password:pw,consent:$('#cs').checked},er);return}
   const id=newId();
   const p={id,name,phone:ph,city,email:em,pw:hp(pw),consent:$('#cs').checked,joined:Date.now(),photo:'',bio:''};
   S.players.push(p);save();toast('خوش آمدید! شناسه‌ی شما: '+id);enter({p})};
@@ -854,6 +855,7 @@ function bindLogin(){
   if(!own&&S.hosts.some(x=>x.cafe===cafe))return bad('کافه‌ای با این اسم قبلاً ثبت شده.');
   if(pw.length<6)return bad('رمز عبور باید حداقل ۶ کاراکتر باشد.');
   if(pw!==pw2)return bad('رمز عبور و تکرار آن یکی نیستند.');
+  if(window.__WS){wsSignup({role:'h',name,phone:ph,city,personal:own,cafe,password:pw},er);return}
   const h={id:'H'+Date.now(),uid:newHostId(),name,phone:ph,cafe:own?'گرداننده شخصی · '+name:cafe,personal:own,city,addr:'',bio:'',tel:'',img:'br3',photo:'',rating:0,subEnd:Date.now(),freeUsed:0,active:true,pw:hp(pw),joined:Date.now()};
   h.joined=h.joined||Date.now();S.hosts.push(h);save();toast('خوش آمدید! شناسه‌ی گرداننده‌ی شما: '+h.uid);enter({h})}};
  const fc=$('#fc');if(fc)fc.onsubmit=e=>{e.preventDefault();const er=$('#cerr'),bad=t=>{er.textContent=t;er.hidden=false};
@@ -867,8 +869,9 @@ function bindLogin(){
   if((S.cafes||[]).some(x=>x.phone===ph))return bad('با این شماره قبلاً کافه ثبت شده. از بخش ورود وارد شوید.');
   if(pw.length<6)return bad('رمز عبور باید حداقل ۶ کاراکتر باشد.');
   if(pw!==pw2)return bad('رمز عبور و تکرار آن یکی نیستند.');
+  if(window.__WS){wsSignup({role:'c',owner,name,city,addr,phone:ph,password:pw},er);return}
   const c={id:'C'+Date.now(),uid:newCafeId(),owner,name,city,addr,phone:ph,pw:hp(pw),img:'',photo:'',likes:0,joined:Date.now()};S.cafes=S.cafes||[];S.cafes.push(c);save();toast('کافه ثبت شد! شناسه‌ی کافه: '+c.uid);enter({c})};
- const f1=$('#fp1');if(f1)f1.onsubmit=e=>{e.preventDefault();const ph=en($('#ph').value).replace(/\D/g,'');if(!S.players.some(x=>x.phone===ph)&&!S.hosts.some(x=>x.phone===ph)){toast('حسابی با این شماره پیدا نشد');return}auth={mode:'fp',step:2,phone:ph,code:String(1000+Math.floor(Math.random()*9000))};render()};
+ const f1=$('#fp1');if(f1)f1.onsubmit=e=>{e.preventDefault();if(window.__WS){toast('بازیابی رمز با پیامک هنوز فعال نیست. برای تغییر رمز با پشتیبانی وین‌شو تماس بگیرید.');return}const ph=en($('#ph').value).replace(/\D/g,'');if(!S.players.some(x=>x.phone===ph)&&!S.hosts.some(x=>x.phone===ph)){toast('حسابی با این شماره پیدا نشد');return}auth={mode:'fp',step:2,phone:ph,code:String(1000+Math.floor(Math.random()*9000))};render()};
  const f2=$('#fp2');if(f2)f2.onsubmit=e=>{e.preventDefault();if(en($('#otp').value)!==auth.code){toast('کد اشتباه است');return}const np=$('#np').value;if(np.length<6){toast('رمز باید حداقل ۶ کاراکتر باشد');return}
   const h=S.hosts.find(x=>x.phone===auth.phone),p=S.players.find(x=>x.phone===auth.phone);(h||p).pw=hp(np);save();toast('رمز عوض شد');enter({h,p})};
 }
@@ -1072,7 +1075,7 @@ function bindHost(){bindRanges();
  $$('[data-qn]').forEach(b=>b.onclick=()=>{quick.n=+b.dataset.qn;render()});
  const qs=$('#qs');if(qs)qs.onclick=()=>{const lv=(S.live||{})[H().id];if(lv){W=lv;toast('یک بازی در جریان دارید. اول آن را تمام یا لغو کنید.');location.hash='host-new';return}W=newW();W.scen=quick.scen;W.n=quick.n;W.step=2;location.hash='host-new'};
 }
-let W=null;
+let W=null;window.__WSB={get S(){return S},get W(){return W},set W(v){W=v},render:()=>render(),toast:t=>toast(t),save:()=>save(),set auth(v){auth=v}};
 const newW=()=>({step:1,scen:null,n:12,rows:[],dealt:null,rv:0,shown:false,warns:{},winner:'',med:{},notes:''});
 const matchP=v=>{v=en(v).trim().replace('#','');return v?S.players.find(p=>sameId(p.id,v))||S.players.find(p=>p.phone===v):null};
 function vNew(){
@@ -1298,7 +1301,7 @@ function vAdmin(tab){
  return `<div class="app ${sideC?'col':''}"><section class="grid">${b}</section><aside class="side">${stgBtn()}${T.map(([k,i,t])=>`<a href="#${k}" class="${tab===k?'on':''}" title="${t}">${I(i)}<span class="lbl">${t}</span></a>`).join('')}</aside></div>`;
 }
 function bindAdmin(){
- const adf=$('#adf');if(adf){adf.onsubmit=e=>{e.preventDefault();if($('#apw').value===ADMIN_PASS){S.session={type:'admin',id:'admin',name:'مدیر کل'};save();render()}else toast('رمز اشتباه است')};return}
+ const adf=$('#adf');if(adf){adf.onsubmit=e=>{e.preventDefault();if(window.__WS){wsLogin('admin',null,$('#apw').value);return}if($('#apw').value===ADMIN_PASS){S.session={type:'admin',id:'admin',name:'مدیر کل'};save();render()}else toast('رمز اشتباه است')};return}
  const R=()=>{save();render()};
  $$('[data-rpd]').forEach(e=>e.onclick=()=>{const r=(S.reports||[]).find(x=>x.id===e.dataset.rpd);if(r)r.status='done';R()});
  $$('[data-ext]').forEach(e=>e.onclick=()=>{const h=S.hosts.find(x=>x.id===e.dataset.ext);h.subEnd=Math.max(Date.now(),h.subEnd)+30*DAY;S.notif.push({to:h.id,date:Date.now(),text:'مدیر سایت ۳۰ روز به اشتراک شما اضافه کرد.'});R()});
@@ -1360,7 +1363,7 @@ function vNews(){return `<div class="wrap"><h1>اخبار و رویدادها</h
 function render(){
  {const ss=S.session;if(ss){const bad=ss.type==='host'?!(S.hosts.find(x=>x.id===ss.id)||{}).active:ss.type==='player'?(S.players.find(x=>x.id===ss.id)||{}).banned:ss.type==='cafe'?((S.cafes||[]).find(x=>x.id===ss.id)||{}).banned:false;if(bad){S.session=null;save();setTimeout(()=>toast('حساب شما توسط مدیر سایت مسدود شده است.'),50)}}}
  const h=location.hash.slice(1)||'home';let v='',bind=bindSite;
- if(h==='demo-host'){const x=S.hosts.find(x=>x.phone==='09120000001')||S.hosts[0];S.session={type:'host',id:x.id,name:x.name};save();location.replace('#host');return}
+ if(window.__WS&&/^(demo-host|demo-player)$/.test(h)){location.replace('#home');return}  if(h==='demo-host'){const x=S.hosts.find(x=>x.phone==='09120000001')||S.hosts[0];S.session={type:'host',id:x.id,name:x.name};save();location.replace('#host');return}
  if(h==='demo-player'){const x=S.players[2]||S.players[0];S.session={type:'player',id:x.id,name:x.name};save();location.replace('#me');return}
  if(h.startsWith('u/'))v=vPub(decodeURIComponent(h.slice(2)));else if(h.startsWith('g/'))v=vHostPub(decodeURIComponent(h.slice(2)));else if(h==='news')v=vNews();else
  if(h==='home')v=vHome();else if(h==='scenarios')v=vScen();else if(h==='ranks'||h==='players')v=vRanks();else if(h==='hosts')v=vHostsRank();else if(h==='branches'||h==='cafes')v=vCafes();else if(h==='about')v=vAbout();
@@ -1378,9 +1381,9 @@ function render(){
  const inPanel=BK[0]!=='home',sp=me(),myPanel=sp?(sp.type==='host'?'host':sp.type==='admin'?'admin':sp.type==='cafe'?'cafe':'me'):null;
  const bb=h==='home'?'':`<div class="backbar"><button class="btn s" type="button" id="bkb">→ بازگشت</button>${h!==BK[0]?`<a class="btn o s" href="#${BK[0]}">${I('home')}${BK[1]}</a>`:''}${inPanel&&h===BK[0]?`<a class="btn o s" href="#home">${I('home')}صفحه اصلی سایت</a>`:''}${!inPanel&&myPanel&&h!==myPanel?`<a class="btn o s" href="#${myPanel}">${I('user')}پنل من</a>`:''}</div>`;
  $('#app').innerHTML=bb+v;{const k=$('#bkb');if(k)k.onclick=()=>{const H_=window._hs||[];H_.pop();const prev=H_.pop();location.hash=prev||BK[0]}}
- {window._hs=window._hs||[];if(window._hs[window._hs.length-1]!==h)window._hs.push(h);if(window._hs.length>50)window._hs.shift()}$('#foot').innerHTML=/^(host(-|$)|me(-|$)|admin)/.test(h)?'':footer();if(bind)bind();bindSide();dragRows();
+ {window._hs=window._hs||[];if(window._hs[window._hs.length-1]!==h)window._hs.push(h);if(window._hs.length>50)window._hs.shift()}$('#foot').innerHTML=/^(host(-|$)|me(-|$)|admin)/.test(h)?'':footer();if(bind)bind();bindSide();dragRows();if(window.__WS&&window.wsAfterRender)wsAfterRender(h);
 }
-function MV(){if(!location.hash.startsWith('#mobile'))return false;const base=location.href.split('#')[0],t=location.hash.split('/')[1]||'home';
+function MV(){if(!location.hash.startsWith('#mobile')||window.__WS)return false;const base=location.href.split('#')[0],t=location.hash.split('/')[1]||'home';
  const T=[['home','سایت اصلی'],['demo-host','پنل گرداننده'],['demo-player','پنل بازیکن'],['admin','پنل مدیر']];
  document.body.className='';document.body.innerHTML=`<div class="mvw"><div class="mvt"><span class="wm"><b>Win<i>Shoo</i></b></span><span class="mut small">پیش‌نمایش موبایل (۳۹۰×۸۴۴، اندازه‌ی آیفون)</span></div><div class="mvb">${T.map(([k,l])=>`<button class="btn s ${k===t?'p':''}" data-mv="${k}">${l}</button>`).join('')}</div><div class="phone"><div class="notch"></div><iframe id="mvf" src="${base}#${t}" title="WinShoo mobile"></iframe></div><p class="mut tiny">داخل گوشی اسکرول کنید و روی همه چیز کلیک کنید. رمز نمونه‌ی پنل مدیر: admin</p></div>`;
  $$('[data-mv]').forEach(b=>b.onclick=()=>{$$('[data-mv]').forEach(x=>x.classList.toggle('p',x===b));history.replaceState(null,'','#mobile/'+b.dataset.mv);$('#mvf').src=base+'#'+b.dataset.mv});
