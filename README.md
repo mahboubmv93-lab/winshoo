@@ -8,3 +8,10 @@
 - پنل مدیر: `index.html#admin` (رمز نمونه: admin)
 
 داده‌ها فقط در مرورگر (localStorage) ذخیره می‌شوند.
+
+## مستندات
+- [docs/PROJECT.md](docs/PROJECT.md): سند کامل مشخصات، قوانین و تصمیم‌ها
+- [docs/HISTORY.md](docs/HISTORY.md): تاریخچه‌ی ساخت و سؤال‌های باز
+- [design/](design/): سند اولیه (PDF) و طرح‌های UI
+- [tests/](tests/): تست‌های خودکار (Playwright)
+- [CLAUDE.md](CLAUDE.md): راهنمای ادامه‌ی کار برای دستیار هوش مصنوعی

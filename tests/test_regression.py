@@ -1,0 +1,43 @@
+from playwright.sync_api import sync_playwright
+url=''+__import__('os').environ.get('WINSHOO_URL','file://'+__import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','index.html')))+''
+def login(pg,phone):
+    pg.goto(url+'#login');pg.wait_for_timeout(200);pg.click('[data-role=h]' if phone.startswith('0912000000') else '[data-role=p]');pg.wait_for_timeout(150);pg.fill('#ph',phone);pg.fill('#pw','123456');pg.click('#fi button');pg.wait_for_timeout(400)
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
+    pg=b.new_page(viewport={'width':1366,'height':900});pg.set_default_timeout(5000);pg.clock.install()
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(url+'#home');pg.wait_for_timeout(1500);pg.screenshot(path='/tmp/winshoo-v2_home.png',full_page=True)
+#    pg.click('[data-cnt="15"]');pg.wait_for_timeout(100)
+#    pg.click('[data-scen=capo]');pg.click('#mc')
+    pg.goto(url+'#scenarios');pg.wait_for_timeout(300);pg.click('[data-scen=capo]');pg.wait_for_timeout(200)
+    pg.click('[data-cnt="15"]');pg.wait_for_timeout(100)
+    pg.goto(url+'#signup');pg.wait_for_timeout(200);pg.fill('#u1','تست کاربر');pg.fill('#u2','09121010000');pg.fill('#u3','تهران');pg.fill('#u4','abc123');pg.fill('#u5','abc123');pg.click('#fu button');pg.wait_for_timeout(400)
+    print('new player',pg.evaluate('location.hash'));pg.click('#lo')
+    login(pg,'09121007034');print('maryam',pg.evaluate('location.hash'))
+    pg.screenshot(path='/tmp/winshoo-v2_me.png',full_page=True)
+    for t in ['me-stats','me-games','me-medals','me-rank','me-cafes','me-settings']:
+        pg.goto(url+'#'+t);pg.wait_for_timeout(150)
+    pg.click('#bell');pg.click('#mc');pg.click('#lo')
+    login(pg,'09120000001');pg.screenshot(path='/tmp/winshoo-v2_host.png',full_page=True)
+    pg.click('[data-q=capo]');pg.click('#qs');pg.wait_for_timeout(300);pg.click('[data-n="10"]');pg.wait_for_timeout(200)
+    for i in range(10): pg.fill(f'[data-r="{i}"]',pg.evaluate("JSON.parse(localStorage.getItem('winclub-demo-v15')).players[3].id.toLowerCase()") if i==0 else f'مهمان {i}')
+    pg.click('#nx');pg.wait_for_timeout(300);pg.screenshot(path='/tmp/winshoo-v2_masks.png',full_page=True)
+    pg.locator('[data-mk]').nth(3).click();pg.wait_for_timeout(600);pg.screenshot(path='/tmp/winshoo-v2_reveal.png')
+    pg.click('#mcl');pg.wait_for_timeout(200);pg.screenshot(path='/tmp/winshoo-v2_done.png',full_page=True)
+    for i in range(9): pg.locator('[data-mk]').first.click();pg.click('#mcl')
+    pg.wait_for_timeout(200);pg.click('#nx');pg.wait_for_timeout(1300);pg.screenshot(path='/tmp/winshoo-v2_timer.png');pg.click('#tnext');pg.click('[data-t5=pl]');pg.click('[data-pt="3"][data-d="1"]');pg.click('[data-pt="3"][data-d="1"]');pg.click('[data-pt="1"][data-d="1"]');pg.click('[data-w="0"][data-d="1"]');pg.screenshot(path='/tmp/winshoo-v2_pts.png',full_page=True);pg.click('#nx');pg.wait_for_timeout(200);early=pg.locator('[data-am=best]').count();pg.screenshot(path='/tmp/winshoo-v2_early.png');pg.clock.fast_forward('31:00');pg.wait_for_timeout(400);print('early blocked',early==0,pg.inner_text('#nx'));pg.click('#nx');pg.screenshot(path='/tmp/winshoo-v2_res.png',full_page=True)
+    pg.click('[data-win=mafia]');pg.select_option('[data-am=best]','0');pg.wait_for_timeout(150);pg.click('#fin');pg.wait_for_timeout(300)
+    print('after game',pg.evaluate('location.hash'))
+    for t in ['host-scen','host-players','host-reports','host-cafe','host-sub','host-settings','host-support']:
+        pg.goto(url+'#'+t);pg.wait_for_timeout(150)
+    pg.goto(url+'#host');pg.fill('#gsq','مریم');pg.press('#gsq','Enter');pg.wait_for_timeout(200);pg.click('#mc')
+    pg.click('#lo')
+    pg.goto(url+'#admin');pg.fill('#apw','admin');pg.click('#adf button');pg.wait_for_timeout(300);pg.screenshot(path='/tmp/winshoo-v2_admin.png')
+    for t in ['admin-hosts','admin-players','admin-scen','admin-sms','admin-settings']:
+        pg.goto(url+'#'+t);pg.wait_for_timeout(150)
+    m=b.new_page(viewport={'width':390,'height':844});m.on('pageerror',lambda e:errs.append('M:'+str(e)))
+    m.goto(url+'#home');m.wait_for_timeout(1200);m.screenshot(path='/tmp/winshoo-v2_m_home.png',full_page=True)
+    print('mW home',m.evaluate('document.documentElement.scrollWidth'))
+    login(m,'09121007034');m.screenshot(path='/tmp/winshoo-v2_m_me.png');print('mW me',m.evaluate('document.documentElement.scrollWidth'))
+    m.click('#lo');login(m,'09120000001');m.screenshot(path='/tmp/winshoo-v2_m_host.png');print('mW host',m.evaluate('document.documentElement.scrollWidth'))
+    print('ERR',errs);b.close()
