@@ -660,14 +660,14 @@ function vHome(){
  const sc=scOf('bazpors');
  const topHo=S.hosts.filter(h=>h.active).map(h=>({h,n:S.games.filter(g=>g.hostId===h.id).length,r:+h.rating||0})).sort((a,b)=>hs.h==='r'?b.r-a.r||b.n-a.n:b.n-a.n||b.r-a.r).slice(0,10);
  const st=stats(),topPl=S.players.map(p=>{const x=st[p.id];return {p,pts:x?.pts||0,md:x?x.mcount:0}}).filter(x=>x.pts>0||x.md>0).sort((a,b)=>hs.p==='md'?b.md-a.md||b.pts-a.pts:b.pts-a.pts).slice(0,10);
- return `<section class="hero"><img class="art" src="${IMG('hero')}" alt=""><div class="in"><div class="tx">
+ return `<section class="hero"><img class="art" src="${IMG('hero')+'?v=2'}" alt=""><div class="in"><div class="tx">
   <div class="ey">WinShoo</div><h1>فراتر از <span>یک بازی</span><small>تجربه‌ای متفاوت از مافیا</small></h1>
   <div class="row" style="margin-top:14px"><a class="btn p cta" href="#scenarios">بازی رو شروع کن</a></div></div>
   ${strip('بهترین بازیکنان','trophy','#players','رتبه‌بندی کامل',topPl.map(x=>[x.p,x.p.name,hs.p==='md'?fa(x.md)+' مدال':fa(x.pts)+' XP · سطح '+fa(lvlOf(x.pts).lv)]),hf('p',[['pts','بر اساس XP'],['md','بر اساس مدال']]))}${strip('بهترین گرداننده‌ها','crown','#hosts','رتبه‌بندی کامل',topHo.map(x=>[x.h,x.h.name,hs.h==='r'?'★ '+fa(x.r)+' · '+x.h.cafe:fa(x.n)+' بازی · '+x.h.cafe]),hf('h',[['n','بر اساس تعداد بازی'],['r','بر اساس امتیاز']]))}</div></section>
  <div class="wrap">
  <section class="band"><div class="sec"><div class="sech"><div class="sp"><h2>سناریوهای وین‌شو</h2><p class="mut small">دنیاهای متفاوت، یک هیجان مشترک</p></div><a class="btn o s" href="#scenarios">مشاهده همه سناریوها ${I('arr')}</a></div>
   <div class="tl hsr">${[...S.scen.filter(s=>s.on&&!s.more),...S.scen.filter(s=>s.on&&s.more)].map(s=>scCard(s)).join('')}</div></div></section>
- <section class="band" style="padding-top:0"><div class="sec reg"><img src="${IMG('register')}" alt=""><form id="rf"><h2>ثبت نام در تورنومنت‌های وین‌شو</h2><p class="mut small" style="margin:0">برای ثبت نام در تورنومنت‌ها و رویدادهای وین‌شو اطلاعات خود را وارد کنید.</p>
+ <section class="band" style="padding-top:0"><div class="sec reg"><img src="${IMG('register')+'?v=2'}" alt=""><form id="rf"><h2>ثبت نام در تورنومنت‌های وین‌شو</h2><p class="mut small" style="margin:0">برای ثبت نام در تورنومنت‌ها و رویدادهای وین‌شو اطلاعات خود را وارد کنید.</p>
   <div class="f3"><input id="r1" placeholder="نام" required aria-label="نام"><input id="r2" placeholder="نام خانوادگی" required aria-label="نام خانوادگی"><input id="r3" placeholder="شماره موبایل" inputmode="tel" required aria-label="شماره موبایل"></div>
   <button class="btn p">ثبت نام</button></form></div></section>
  </div>`;
