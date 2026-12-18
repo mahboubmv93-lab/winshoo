@@ -370,7 +370,7 @@ a.plink{color:inherit}a.plink:hover{color:var(--red)}a.tp{color:inherit;text-dec
 .backbar .btn{gap:6px;font-size:13px;padding:6px 12px;min-height:0}.backbar .btn svg{width:16px;height:16px}
 .backbar+.app,.backbar+.wrap,.backbar+div>.wrap{padding-top:10px}.backbar+.wrap.band{padding-top:14px}
 @media(max-width:600px){.backbar{padding:10px 12px 0}.backbar .btn{font-size:12px;padding:5px 10px}}
-.rsw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.rsw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .rsw button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#120a0c;color:#cdbdbf;padding:10px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
 .rsw button svg{width:18px;height:18px}.rsw button.on{border-color:var(--red);color:#fff;background:#2a0c11;box-shadow:0 0 16px rgba(229,25,43,.25)}
 .qr{display:block;border-radius:6px}.qrbox{display:inline-block;background:#fff;padding:10px;border-radius:14px}.qrbox.sm{padding:6px;border-radius:10px;flex:none}
@@ -815,15 +815,16 @@ function vLogin(){
  <label>ایمیل <span class="tiny mut">(اختیاری)</span><input id="u6" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr"></label>
  <label class="row" style="flex-wrap:nowrap;display:flex"><input type="checkbox" id="cs" style="width:22px;min-height:22px;flex:none"><span class="small">مایلم اطلاع‌رسانی تورنمنت‌ها، رویدادها و برنامه‌های وین‌شو را پیامک دریافت کنم (هر زمان قابل لغو).</span></label>
  <p class="err small" id="uerr" hidden></p><button class="btn p">ثبت‌نام و ورود به پنل</button></form>`;
+ else if(m==='fp'&&window.__WS)b=`<h2>بازیابی رمز عبور</h2><p class="mut">ارسال پیامک هنوز فعال نیست. برای بازیابی رمز، از بخش «تماس با ما» به پشتیبانی پیام بدهید و شماره‌ی موبایل حسابتان را بگویید. مدیر سایت یک رمز جدید برایتان می‌گذارد و بعد از ورود می‌توانید آن را از تنظیمات عوض کنید.</p><div class="row" style="gap:8px"><a class="btn p" href="#contact">تماس با پشتیبانی</a><button class="btn s" type="button" data-amd="in">بازگشت به ورود</button></div>`;
  else if(m==='fp')b=auth.step===2?`<h2>کد تأیید</h2><p class="mut">کد ارسال‌شده به ${fa(auth.phone)} را وارد کنید و رمز جدید بگذارید.</p><form id="fp2" class="grid"><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="کد ۴ رقمی" aria-label="کد تأیید" required><input id="np" type="password" autocomplete="new-password" placeholder="رمز جدید (حداقل ۶ کاراکتر)" aria-label="رمز جدید" required><button class="btn p">تغییر رمز و ورود</button></form><div class="demo">کد نمایشی: ${fa(auth.code)}</div>`
   :`<h2>بازیابی رمز عبور</h2><p class="mut">شماره موبایل حساب خود را وارد کنید تا کد تأیید پیامک شود.</p><form id="fp1" class="grid"><input id="ph" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-label="شماره موبایل" required><button class="btn p">دریافت کد تأیید</button></form><button class="btn s" type="button" data-amd="in">بازگشت به ورود</button>`;
  else b=`<h2>${R==='h'?'ورود گرداننده':R==='c'?'ورود کافه':'ورود بازیکن'}</h2><form id="fi" class="grid"><label>شماره موبایل<input id="ph" value="${esc(auth.phone||'')}" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹" required></label><label>رمز عبور<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn p">ورود</button></form>
  <p class="small" style="margin:10px 0 0"><a href="#" class="red" data-amd="fp">رمز را فراموش کرده‌اید؟</a> · حساب ندارید؟ <a href="#" class="red" data-amd="up">ثبت‌نام کنید</a></p>
- <div class="demo">نسخه‌ی نمایشی. رمز همه‌ی حساب‌های نمونه ${fa('123456')} است. ${R==='h'?'گرداننده: '+fa('09120000001'):'بازیکن (مریم احمدی): '+fa(S.players[2].phone)}</div>`;
+ ${window.__WS||!S.players[2]?'':`<div class="demo">نسخه‌ی نمایشی. رمز همه‌ی حساب‌های نمونه ${fa('123456')} است. ${R==='h'?'گرداننده: '+fa('09120000001'):'بازیکن (مریم احمدی): '+fa(S.players[2].phone)}</div>`}`;
  return `<div class="wrap"><div class="auth card">${tabs}${b}</div></div>`;
 }
 function bindLogin(){
- $$('[data-role]').forEach(x=>x.onclick=()=>{auth={mode:auth.mode==='fp'?'in':(auth.mode||'in'),role:x.dataset.role,step:1};render()});
+ $$('[data-role]').forEach(x=>x.onclick=()=>{const ph=$('#ph')?.value;auth={mode:auth.mode==='fp'?'in':(auth.mode||'in'),role:x.dataset.role,step:1,phone:ph||auth.phone};render()});
  $$('[data-amd]').forEach(x=>x.onclick=e=>{e.preventDefault();auth={mode:x.dataset.amd,role:auth.role||'p',step:1};history.replaceState(null,'',x.dataset.amd==='up'?'#signup':'#login');render()});
  const enter=a=>{const h=a.h,p=a.p,c=a.c;if((h&&!h.active)||(p&&p.banned)||(c&&c.banned)){toast('حساب شما توسط مدیر سایت مسدود شده است. با پشتیبانی تماس بگیرید.');return}auth={mode:'in',role:auth.role};if(c){S.session={type:'cafe',id:c.id,name:c.name};save();location.hash='cafe'}else if(h){S.session={type:'host',id:h.id,name:h.name};save();location.hash='host'}else{S.session={type:'player',id:p.id,name:p.name};save();location.hash='me'}};
  const fi=$('#fi');if(fi)fi.onsubmit=e=>{e.preventDefault();const ph=en($('#ph').value).replace(/\D/g,''),pw=$('#pw').value;if(window.__WS){wsLogin(auth.role||'p',ph,pw);return}
@@ -1369,7 +1370,7 @@ function render(){
  if(h==='home')v=vHome();else if(h==='scenarios')v=vScen();else if(h==='ranks'||h==='players')v=vRanks();else if(h==='hosts')v=vHostsRank();else if(h==='branches'||h==='cafes')v=vCafes();else if(h==='about')v=vAbout();
  else if(h==='contact'){v=vAbout();setTimeout(()=>$('#contact-box')?.scrollIntoView({behavior:'smooth'}),80)}
  else if(h==='signup-cafe'){auth={mode:'up',role:'c',step:1};history.replaceState(null,'','#signup');v=vLogin();bind=bindLogin}
- else if(h==='login'||h==='signup'){if(h==='signup'&&auth.mode!=='up')auth={mode:'up',role:auth.role||'p',step:1};if(me()){location.hash=me().type==='host'?'host':me().type==='admin'?'admin':me().type==='cafe'?'cafe':'me';return}v=vLogin();bind=bindLogin}
+ else if(h==='login'||h==='signup'){if(h==='signup'&&auth.mode!=='up')auth={mode:'up',role:auth.role||'p',step:1};if(h==='login'&&auth.mode==='up')auth={mode:'in',role:auth.role||'p',step:1};if(me()){location.hash=me().type==='host'?'host':me().type==='admin'?'admin':me().type==='cafe'?'cafe':'me';return}v=vLogin();bind=bindLogin}
  else if(h==='cafe'){v=vCafePanel();bind=bindCafePanel}
  else if(h==='me'||h.startsWith('me-')){v=vMe(h);bind=bindMe}
  else if(h==='host'){v=vHost();bind=bindHost}else if(h==='host-new'){v=vNew();bind=bindNew}else if(h==='host-scen'){v=vHostScen();bind=bindHostScen}else if(h==='host-players'){v=vHostPlayers();bind=bindHostPlayers}

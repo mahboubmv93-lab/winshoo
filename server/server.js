@@ -113,11 +113,13 @@ function whoami(req) {
 
 /* ---------------- rate limit ---------------- */
 const hits = new Map();
-function limited(req, key, max, windowMs) {
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-  const k = key + '|' + ip, now = Date.now();
+const ipOf = req => (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+// count = false only checks; many players in one cafe share one Wi-Fi address, so logins count failures only
+function limited(req, key, max, windowMs, count = true) {
+  const k = key + '|' + ipOf(req), now = Date.now();
   const a = (hits.get(k) || []).filter(t => now - t < windowMs);
-  a.push(now); hits.set(k, a);
+  if (count) a.push(now);
+  hits.set(k, a);
   return a.length > max;
 }
 setInterval(() => { const now = Date.now(); for (const [k, a] of hits) if (!a.some(t => now - t < 3600e3)) hits.delete(k); }, 600e3).unref();
@@ -197,11 +199,14 @@ async function api(req, res, url) {
   const body = await readBody(req);
 
   if (route === 'POST /api/login') {
-    if (limited(req, 'login', 20, 15 * 60e3)) return out(429, { error: 'تعداد تلاش‌ها زیاد بود. چند دقیقه‌ی دیگر دوباره امتحان کنید.' });
+    const lkey = 'login:' + (body.role === 'admin' ? 'admin' : digits(body.phone));
+    const tooMany = () => limited(req, lkey, 8, 15 * 60e3, false) || limited(req, 'loginip', 60, 15 * 60e3, false);
+    const fail = (code, err) => { limited(req, lkey, 8, 15 * 60e3); limited(req, 'loginip', 60, 15 * 60e3); return out(code, err); };
+    if (tooMany()) return out(429, { error: 'تعداد تلاش‌ها زیاد بود. چند دقیقه‌ی دیگر دوباره امتحان کنید.' });
     if (body.role === 'admin') {
       if (!ADMIN_PASSWORD) return out(503, { error: 'رمز مدیر روی سرور تنظیم نشده است.' });
       const a = Buffer.from(String(body.password || '')), b = Buffer.from(ADMIN_PASSWORD);
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return out(401, { error: 'رمز اشتباه است' });
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return fail(401, { error: 'رمز اشتباه است' });
       const t = newSession({ type: 'admin', id: 'admin' });
       return out(200, { ok: 1 }, { 'Set-Cookie': sessionCookie(t, SESSION_DAYS * 86400) });
     }
@@ -209,8 +214,8 @@ async function api(req, res, url) {
     if (!type) return out(400, { error: 'نوع حساب نامعتبر است' });
     const ph = digits(body.phone);
     const rec = rules.list(S, type).find(x => x.phone === ph);
-    if (!rec) return out(404, { error: type === 'host' ? 'گرداننده‌ای با این شماره پیدا نشد. ثبت‌نام گرداننده کنید.' : type === 'cafe' ? 'کافه‌ای با این شماره پیدا نشد. کافه‌ی خود را ثبت کنید.' : 'بازیکنی با این شماره پیدا نشد. ثبت‌نام کنید.' });
-    if (!checkPw(rec.pw, body.password)) return out(401, { error: 'رمز عبور اشتباه است' });
+    if (!rec) return fail(404, { error: type === 'host' ? 'گرداننده‌ای با این شماره پیدا نشد. ثبت‌نام گرداننده کنید.' : type === 'cafe' ? 'کافه‌ای با این شماره پیدا نشد. کافه‌ی خود را ثبت کنید.' : 'بازیکنی با این شماره پیدا نشد. ثبت‌نام کنید.' });
+    if (!checkPw(rec.pw, body.password)) return fail(401, { error: 'رمز عبور اشتباه است' });
     if (rec.banned || (type === 'host' && rec.active === false)) return out(403, { error: 'حساب شما توسط مدیر سایت مسدود شده است. با پشتیبانی تماس بگیرید.' });
     if (!String(rec.pw).startsWith('s1$')) { rec.pw = hashPw(body.password); changed(); }
     const t = newSession({ type, id: rec.id });
@@ -223,7 +228,7 @@ async function api(req, res, url) {
   }
 
   if (route === 'POST /api/signup') {
-    if (limited(req, 'signup', 10, 60 * 60e3)) return out(429, { error: 'تعداد ثبت‌نام از این دستگاه زیاد بود. بعداً دوباره امتحان کنید.' });
+    if (limited(req, 'signup', 60, 60 * 60e3)) return out(429, { error: 'تعداد ثبت‌نام از این دستگاه زیاد بود. بعداً دوباره امتحان کنید.' });
     const r = body.role, pw = String(body.password || ''), ph = digits(body.phone), city = clean(body.city, 60);
     const bad = t => out(400, { error: t });
     if (!/^09\d{9}$/.test(ph)) return bad('شماره موبایل معتبر نیست. مثل ۰۹۱۲۳۴۵۶۷۸۹ وارد کنید.');
