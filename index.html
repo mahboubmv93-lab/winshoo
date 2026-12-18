@@ -452,6 +452,7 @@ tr.isout td:first-child{color:var(--mut)}
 .cafeh{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .cafeh .cimg{width:min(100%,280px);aspect-ratio:16/10;object-fit:cover;border-radius:14px;border:1px solid #3a1419}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.plan{display:flex;flex-direction:column;gap:4px;align-items:flex-start;border:1px solid var(--line,#333);border-radius:12px;padding:12px;cursor:pointer}.plan.on{border-color:var(--red,#e5192b);background:rgba(229,25,43,.08)}.plan input{display:none}.plan .pr{font-size:18px;font-weight:900}.plan small{font-size:11px;font-weight:400}@media(max-width:600px){.plans{grid-template-columns:1fr}}
+.hpro .av.lg{width:56px;height:56px;font-size:22px;border:2px solid var(--red)}
 </style>
 <script src="lib/qrcode.min.js"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1059,7 +1060,7 @@ function vHost(){
  const top=[...pids].map(id=>({id,c:st[id].cafes[h.cafe]||{pts:0}})).sort((a,b)=>b.c.pts-a.c.pts).slice(0,5);
  const plays=gs.reduce((a,g)=>a+g.players.length,0);
  const mc=monthCount(h.id);
- const center=`<div class="banner withgm"><img src="${IMG('g_banner')}" alt=""><span class="gm gmw"><span class="cr2">${I('crown')}</span><span class="wm"><b>Win<i>Shoo</i></b><small>GAME MASTER</small></span></span><div class="t"><h2>به پنل گرداننده خودت خوش آمدی</h2><p class="small mut" style="margin:0">مدیریت حرفه‌ای بازی‌ها، بازیکنان و تجربه‌های متفاوت از مافیا</p></div></div>
+ const center=`<div class="banner withgm"><img src="${IMG('g_banner')}" alt=""><span class="gm gmw"><span class="cr2">${I('crown')}</span><span class="wm"><b>Win<i>Shoo</i></b><small>GAME MASTER</small></span></span><div class="t"><div class="row hpro" style="gap:10px;margin-bottom:6px">${avatar(h,'lg')}<div><b>${esc(h.name)}</b><br><label class="btn o s" style="margin-top:4px">${h.photo?'تغییر عکس پروفایل':'گذاشتن عکس پروفایل'}<input type="file" accept="image/*" id="hph2" hidden></label></div></div><h2>به پنل گرداننده خودت خوش آمدی</h2><p class="small mut" style="margin:0">مدیریت حرفه‌ای بازی‌ها، بازیکنان و تجربه‌های متفاوت از مافیا</p></div></div>
  <div class="card mcap"><div class="row" style="justify-content:space-between"><b>بازی‌های ثبت‌شده در این ماه</b><span><b>${fa(mc)}</b> <span class="mut small">از ${fa(MAX_MONTH)}</span></span></div><div class="meter"><i style="width:${Math.min(100,mc/MAX_MONTH*100)}%"></i></div><p class="small" style="margin:8px 0 0"><span style="color:var(--gold)">★</span> امتیاز بازیکنان به شما: <b>${fa(h.likes||0)}</b></p><p class="tiny mut" style="margin:6px 0 0">قوانین: حداکثر ${fa(MAX_MONTH)} بازی در ماه · ثبت نتیجه زودتر از ${fa(MIN_GAME)} دقیقه بعد از شروع بازی ممکن نیست.</p></div>
  <div class="stats">${[['users','مجموع بازیکنان شرکت‌کننده',money(plays),''],['shield','برد تیم شهروند',fa(cw),`(${fa(gs.length?100-mp:0)}٪)`,'b'],['mafia','برد تیم مافیا',fa(mw),`(${fa(mp)}٪)`],['play','مجموع بازی‌های اجرا شده',fa(gs.length),'']].map(([i,t,v,x,c])=>`<div class="card st"><div class="sp"><b>${v}</b><span class="small mut">${t}<br>${x}</span></div><span class="ic ${c||''}">${I(i)}</span></div>`).join('')}</div>
  <div class="card"><div class="row" style="direction:ltr"><h3 class="sp row" style="gap:8px;margin:0;direction:ltr"><span class="red">${I('pad')}</span>اجرای بازی جدید</h3><span class="small mut">سناریوی مورد نظر را انتخاب کنید</span></div>
@@ -1071,6 +1072,7 @@ function vHost(){
  <div class="card"><div class="row"><h3 class="sp row" style="gap:6px"><span style="color:var(--gold)">${I('trophy')}</span>بیشتر مدال‌های اهدا شده</h3><a class="small red" href="#host-medals">مشاهده همه مدال‌ها ›</a></div><div class="coin c10">${HMED.map(([k,t,img])=>`<div><img src="${IMG(img)}" alt=""><b>${fa(gs.reduce((a,g)=>a+Object.values(g.medals||{}).filter(x=>x.includes(k)).length,0))}</b><span class="small mut">${t}</span><span class="cxp">${fa(mxp(k))} XP</span></div>`).join('')}</div></div>`);
 }
 function bindHost(){bindRanges();
+ const hp2=$('#hph2');if(hp2)hp2.onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{H().photo=await shrink(fl);save();render();toast('عکس پروفایل ذخیره شد')}catch(x){toast('خواندن عکس ممکن نشد')}};
  $$('[data-q]').forEach(b=>b.onclick=()=>{const qs_=scOf(b.dataset.q);if(qs_&&qs_.soon){modal(`<h2>سناريو ${esc(qs_.name)}</h2><p class="mut">این سناریو به زودی در وین‌شو اجرا می‌شود.</p>`.replace('سناريو','سناریو'));return}quick.scen=b.dataset.q;$$('[data-q]').forEach(x=>x.classList.toggle('on',x===b))});
  const qr=$('#qsr');if(qr){$$('[data-qsc]').forEach(b=>b.onclick=()=>qr.scrollBy({left:+b.dataset.qsc*Math.max(160,qr.clientWidth*.75)}));const on=qr.querySelector('.sc.on');if(on){const a=on.getBoundingClientRect(),r=qr.getBoundingClientRect();if(a.left<r.left||a.right>r.right)qr.scrollLeft+=a.left-r.left-8}}
  $$('[data-qn]').forEach(b=>b.onclick=()=>{quick.n=+b.dataset.qn;render()});
@@ -1260,7 +1262,7 @@ function vHostSettings(){
 function bindHostSettings(){const f=$('#hsf');if(!f)return;const h=H();
  $('#hcf').onsubmit=e=>{e.preventDefault();const c=cafeOf(en($('#hcid').value).trim());if(!c||!/^winc/i.test(en($('#hcid').value).trim())){toast('کافه‌ای با این شناسه پیدا نشد');return}if(h.cafeId===c.id){toast('الان هم به همین کافه متصل هستید');return}h.cafeId=c.id;h.cafe=c.name;h.city=c.city||h.city;h.personal=false;save();toast('به '+c.name+' متصل شدید');render()};
  const hu=$('#hcu');if(hu)hu.onclick=()=>{h.cafeId=null;h.personal=true;h.cafe='گرداننده شخصی · '+h.name;save();toast('اتصال به کافه قطع شد');render()};
- $('#hph').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{h.photo=await shrink(fl);save();render()}catch(x){toast('خواندن عکس ممکن نشد')}};
+ $('#hph').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{h.photo=await shrink(fl);save();render();toast('عکس پروفایل ذخیره شد')}catch(x){toast('خواندن عکس ممکن نشد')}};
  f.onsubmit=e=>{e.preventDefault();h.name=$('#h1').value.trim();S.session.name=h.name;save();toast('ذخیره شد');render()}}
 const vSupport=()=>me()?.type!=='host'?needLogin():hostShell('host-support',`<div class="card"><h2>پشتیبانی وین‌شو</h2><p class="mut">برای مشکل در پنل، اشتراک یا پیشنهاد سناریوی جدید با پشتیبانی تماس بگیرید.</p><p>تلفن: <span dir="ltr">${fa(esc(S.settings.phone))}</span></p><p>تلگرام: <span dir="ltr">@${esc(S.settings.tg)}</span></p></div>`);
 
