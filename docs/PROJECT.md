@@ -236,3 +236,7 @@
 - Home «بهترین گرداننده‌ها» strip sorts by and shows host points (h.likes); host cafe card shows player points.
 - Footer demo-version sentence removed.
 - Test: tests/test_server_scenario_editor.py.
+
+## Dec 19 2026 — Android app
+- Android WebView app `ir.winshoo.app` v1.0.0 (minSdk 21, targetSdk 34). Source and build steps: android/. APK served at /app/winshoo.apk; #app page has a direct download button plus PWA install and iOS steps.
+- Signing keystore is kept outside the repo (project files `winshoo-android/`); keep it for every store update.

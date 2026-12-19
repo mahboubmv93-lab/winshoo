@@ -166,7 +166,7 @@ function page() {
   PAGE = html; return html;
 }
 const clientVer = (() => { try { return crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, 'ws-client.js'))).digest('hex').slice(0, 8); } catch (e) { return '1'; } })();
-const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.json': 'application/manifest+json; charset=utf-8', '.html': 'text/html; charset=utf-8' };
+const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.json': 'application/manifest+json; charset=utf-8', '.html': 'text/html; charset=utf-8', '.apk': 'application/vnd.android.package-archive' };
 function serveStatic(req, res, rel) {
   const f = path.resolve(ROOT, rel);
   if (!f.startsWith(ROOT + path.sep)) return send(req, res, 404, 'not found', 'text/plain');
@@ -366,6 +366,7 @@ const server = http.createServer(async (req, res) => {
     }
     const rel = decodeURIComponent(url.pathname.slice(1));
     if (rel === 'ws-client.js' || /^(img|lib)\/[\w.\-/]+$/.test(rel)) return serveStatic(req, res, rel);
+    if (rel === 'app/winshoo.apk') return fs.readFile(path.join(ROOT, rel), (e, b) => e ? send(req, res, 404, 'not found', 'text/plain') : send(req, res, 200, b, MIME['.apk'], { 'Cache-Control': 'no-cache', 'Content-Disposition': 'attachment; filename="winshoo.apk"' }));
     if (rel === 'sw.js') return send(req, res, 200, fs.readFileSync(path.join(ROOT, 'sw.js')), 'application/javascript; charset=utf-8', { 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' });
     if (rel === 'robots.txt' || rel === 'sitemap.xml' || rel === 'manifest.json' || /^google[\w]+\.html$/.test(rel)) return serveStatic(req, res, rel);
     return send(req, res, 404, 'not found', 'text/plain');
