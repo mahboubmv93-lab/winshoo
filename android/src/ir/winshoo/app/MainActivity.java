@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     ProgressBar bar;
     ValueCallback<Uri[]> fileCb;
     PermissionRequest pendingPerm;
+    Bazaar bazaar;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -56,7 +57,8 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setSupportZoom(false);
-        s.setUserAgentString(s.getUserAgentString() + " WinShooApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " WinShooApp/" + BuildConfig.VERSION + (BuildConfig.BAZAAR ? " Bazaar" : ""));
+        if (BuildConfig.BAZAAR) { bazaar = new Bazaar(this, web); bazaar.bind(); web.addJavascriptInterface(bazaar, "WinShooBazaar"); }
         if (Build.VERSION.SDK_INT >= 21) s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
@@ -154,6 +156,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == Bazaar.REQ_BUY && bazaar != null) { bazaar.onResult(res, data); return; }
         if (req == REQ_FILE) {
             if (fileCb != null) {
                 Uri[] r = null;
@@ -187,5 +190,5 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
     @Override protected void onPause() { super.onPause(); web.onPause(); CookieManager.getInstance().flush(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (bazaar != null) bazaar.unbind(); if (web != null) web.destroy(); super.onDestroy(); }
 }

@@ -18,6 +18,9 @@ const rules = require('./rules');
 
 const ROOT = path.resolve(__dirname, '..');
 const PORT = +process.env.PORT || 3000;
+// Cafe Bazaar in-app billing: RSA public key from the Bazaar panel (base64), and product ids for the 1/6/12-month plans.
+const BAZAAR_KEY = process.env.BAZAAR_RSA ? '-----BEGIN PUBLIC KEY-----\n' + process.env.BAZAAR_RSA.replace(/\s+/g, '').match(/.{1,64}/g).join('\n') + '\n-----END PUBLIC KEY-----\n' : null;
+const BAZAAR_SKUS = ['sub_1m', 'sub_6m', 'sub_12m'];
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const COOKIE_SECURE = process.env.COOKIE_SECURE === '1';
@@ -332,6 +335,34 @@ async function api(req, res, url) {
     for (const [t, s] of Object.entries(sessions)) if (s.id === rec.id && t !== who.token) delete sessions[t];
     sessDirty = true;
     return out(200, { ok: 1 });
+  }
+
+  if (route === 'POST /api/bazaar') {
+    // Subscription bought with Cafe Bazaar in-app billing (Bazaar build of the Android app).
+    if (!who || who.type !== 'host') return out(401, { error: 'ابتدا به‌عنوان گرداننده وارد شوید' });
+    if (!BAZAAR_KEY) return out(503, { error: 'پرداخت بازار هنوز فعال نشده است' });
+    if (limited(req, 'bazaar', 30, 3600e3)) return out(429, { error: 'too many requests' });
+    const data = String(body.data || ''), sig = String(body.sig || '');
+    let ok = false;
+    try { ok = crypto.verify('RSA-SHA1', Buffer.from(data, 'utf8'), BAZAAR_KEY, Buffer.from(sig, 'base64')); } catch (e) { ok = false; }
+    if (!ok) return out(400, { error: 'رسید پرداخت معتبر نیست' });
+    let p; try { p = JSON.parse(data); } catch (e) { return out(400, { error: 'رسید پرداخت معتبر نیست' }); }
+    const plan = BAZAAR_SKUS.indexOf(p.productId);
+    if (p.packageName !== 'ir.winshoo.app' || plan < 0 || (p.purchaseState !== undefined && p.purchaseState !== 0)) return out(400, { error: 'رسید پرداخت معتبر نیست' });
+    if (p.developerPayload && p.developerPayload !== who.id) return out(403, { error: 'این خرید برای حساب دیگری است' });
+    const token = String(p.purchaseToken || p.orderId || '');
+    if (!token) return out(400, { error: 'رسید پرداخت معتبر نیست' });
+    S.bazaarOrders = S.bazaarOrders || [];
+    if (S.bazaarOrders.some(o => o.token === token)) return out(200, { ok: 1, already: 1, token });
+    const h = S.hosts.find(x => x.id === who.id);
+    if (!h) return out(404, { error: 'حساب پیدا نشد' });
+    const months = [1, 6, 12][plan], DAY = 864e5, t = ['یک‌ماهه', 'شش‌ماهه', 'یک‌ساله'][plan];
+    h.subEnd = Math.max(Date.now(), h.subEnd || 0) + months * 30 * DAY; h.active = true;
+    S.bazaarOrders.push({ token, orderId: String(p.orderId || ''), hostId: h.id, plan, date: Date.now() });
+    S.subReq.push({ id: 'bz' + crypto.randomBytes(6).toString('hex'), hostId: h.id, plan, amount: 0, ref: 'بازار ' + String(p.orderId || token).slice(0, 40), card4: '', paidAt: '', receipt: '', status: 'ok', reason: 'پرداخت درون‌برنامه‌ای بازار', date: Date.now(), decided: Date.now(), via: 'bazaar' });
+    S.notif.push({ to: h.id, date: Date.now(), text: `اشتراک ${t} شما با پرداخت بازار فعال شد.` });
+    changed();
+    return out(200, { ok: 1, token, subEnd: h.subEnd });
   }
 
   if (route === 'POST /api/sync') {

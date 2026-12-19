@@ -240,3 +240,8 @@
 ## Dec 19 2026 — Android app
 - Android WebView app `ir.winshoo.app` v1.0.0 (minSdk 21, targetSdk 34). Source and build steps: android/. APK served at /app/winshoo.apk; #app page has a direct download button plus PWA install and iOS steps.
 - Signing keystore is kept outside the repo (project files `winshoo-android/`); keep it for every store update.
+
+## Dec 19 2026 — Cafe Bazaar in-app billing
+- User decision: hosts who install from Cafe Bazaar pay for subscriptions with Bazaar in-app payment; site and direct-APK users keep card-to-card with admin approval.
+- Bazaar products (consumable): sub_1m, sub_6m, sub_12m = 1/6/12 months. Server POST /api/bazaar verifies the RSA-SHA1 signature (env BAZAAR_RSA), package ir.winshoo.app, developerPayload = host id, one use per purchaseToken (S.bazaarOrders), then extends subEnd and logs an approved subReq (via:'bazaar').
+- Test: tests/test_server_bazaar.py.

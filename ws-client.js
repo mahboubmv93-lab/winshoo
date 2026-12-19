@@ -157,6 +157,20 @@
     try { await call('/api/unas', {}); } catch (e) { }
     B().W = null; await afterAuth();
   };
+  /* ---------- Cafe Bazaar in-app billing (only inside the Bazaar build of the Android app) ---------- */
+  if (window.WinShooBazaar) {
+    const reg = async (data, sig, quiet) => {
+      try {
+        const r = await call('/api/bazaar', { data, sig });
+        try { window.WinShooBazaar.consume(r.token); } catch (e) { }
+        say(r.already ? 'این خرید قبلاً ثبت شده بود.' : 'پرداخت موفق بود و اشتراک شما فعال شد.'); poll();
+      } catch (e) { if (!quiet) say(e.message); }
+    };
+    window.onBazaarPurchase = (data, sig) => reg(data, sig, false);
+    window.onBazaarError = m => say(m || 'پرداخت انجام نشد');
+    // a purchase paid but not registered (app closed, network lost) is sent again on the next start
+    setTimeout(() => { try { JSON.parse(window.WinShooBazaar.pending() || '[]').forEach(x => reg(x.data, x.sig, true)); } catch (e) { } }, 4000);
+  }
   window.wsUpload = async (data) => { const r = await call('/api/upload', { data }); return r.url; };
   window.wsPassword = async (data) => { try { await call('/api/password', data); say('رمز عوض شد'); return true; } catch (e) { say(e.message); return false; } };
 

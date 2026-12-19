@@ -15,3 +15,8 @@ aapt package -f -M AndroidManifest.xml -S res -I $J -F bin/unsigned.apk
 apksigner sign --ks winshoo-release.jks --ks-key-alias winshoo --out bin/winshoo.apk bin/aligned.apk
 ```
 Features: site stays in-app, other links open outside; photo picker for uploads; camera permission for QR scan (only for winshoo.ir); back button = page back, exit confirm; offline page; user agent contains `WinShooApp/1.0` (the #app page hides the download button inside the app).
+
+## Two builds (v1.1.0+)
+`./build.sh site` → APK for direct download from the site (card-to-card payment).
+`./build.sh bazaar` → APK for Cafe Bazaar: adds window.WinShooBazaar (Bazaar in-app billing, products sub_1m / sub_6m / sub_12m, developerPayload = host id) and the PAY_THROUGH_BAZAAR permission. User agent ends with " Bazaar".
+Then sign each with apksigner (same keystore). Server checks purchases at POST /api/bazaar with env BAZAAR_RSA (RSA key from the Bazaar panel's in-app payment page).
