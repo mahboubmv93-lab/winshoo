@@ -397,7 +397,7 @@ const server = http.createServer(async (req, res) => {
     }
     const rel = decodeURIComponent(url.pathname.slice(1));
     if (rel === 'ws-client.js' || /^(img|lib)\/[\w.\-/]+$/.test(rel)) return serveStatic(req, res, rel);
-    if (rel === 'app/winshoo.apk') return fs.readFile(path.join(ROOT, rel), (e, b) => e ? send(req, res, 404, 'not found', 'text/plain') : send(req, res, 200, b, MIME['.apk'], { 'Cache-Control': 'no-cache', 'Content-Disposition': 'attachment; filename="winshoo.apk"', 'Access-Control-Allow-Origin': '*' }));
+    if (rel === 'app/winshoo.apk' || rel === 'app/winshoo-bazaar.apk') return fs.readFile(path.join(ROOT, rel), (e, b) => e ? send(req, res, 404, 'not found', 'text/plain') : send(req, res, 200, b, MIME['.apk'], { 'Cache-Control': 'no-cache', 'Content-Disposition': 'attachment; filename="' + rel.slice(4) + '"', 'Access-Control-Allow-Origin': '*' }));
     if (rel === 'sw.js') return send(req, res, 200, fs.readFileSync(path.join(ROOT, 'sw.js')), 'application/javascript; charset=utf-8', { 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' });
     if (rel === 'robots.txt' || rel === 'sitemap.xml' || rel === 'manifest.json' || /^google[\w]+\.html$/.test(rel)) return serveStatic(req, res, rel);
     return send(req, res, 404, 'not found', 'text/plain');
