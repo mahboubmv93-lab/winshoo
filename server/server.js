@@ -175,7 +175,7 @@ function serveStatic(req, res, rel) {
   if (!f.startsWith(ROOT + path.sep)) return send(req, res, 404, 'not found', 'text/plain');
   fs.readFile(f, (e, b) => {
     if (e) return send(req, res, 404, 'not found', 'text/plain');
-    send(req, res, 200, b, MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', { 'Cache-Control': rel === 'ws-client.js' ? 'no-cache' : 'public, max-age=86400' });
+    send(req, res, 200, b, MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', { 'Cache-Control': rel === 'ws-client.js' ? 'no-cache' : 'public, max-age=86400', ...(rel.startsWith('img/') ? { 'Access-Control-Allow-Origin': '*' } : {}) });
   });
 }
 
