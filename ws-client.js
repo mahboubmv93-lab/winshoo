@@ -157,6 +157,7 @@
     try { await call('/api/unas', {}); } catch (e) { }
     B().W = null; await afterAuth();
   };
+  window.wsUpload = async (data) => { const r = await call('/api/upload', { data }); return r.url; };
   window.wsPassword = async (data) => { try { await call('/api/password', data); say('رمز عوض شد'); return true; } catch (e) { say(e.message); return false; } };
 
   /* ---------- password forms (no SMS service yet, so the admin can set a new password) ---------- */

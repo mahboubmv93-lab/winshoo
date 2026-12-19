@@ -29,6 +29,7 @@ const MAX_BODY = 8 * 1024 * 1024;
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(path.join(DATA_DIR, 'backups'), { recursive: true });
+fs.mkdirSync(path.join(DATA_DIR, 'uploads'), { recursive: true });
 const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const SESS_FILE = path.join(DATA_DIR, 'sessions.json');
 
@@ -302,6 +303,18 @@ async function api(req, res, url) {
     return out(200, { ok: 1 }, { 'Set-Cookie': sessionCookie(s.adm, Math.floor((a.exp - Date.now()) / 1000)) });
   }
 
+  if (route === 'POST /api/upload') {
+    // Admin uploads a picture (scenario or role card); kept as a file, not inside the shared data.
+    if (!who || who.type !== 'admin') return out(403, { error: 'فقط مدیر کل' });
+    const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.data || ''));
+    if (!m) return out(400, { error: 'فرمت عکس درست نیست' });
+    const buf = Buffer.from(m[2], 'base64');
+    if (buf.length > 2 * 1024 * 1024) return out(413, { error: 'عکس خیلی بزرگ است' });
+    const ext = m[1] === 'jpeg' ? 'jpg' : m[1], name = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 24) + '.' + ext;
+    fs.writeFileSync(path.join(DATA_DIR, 'uploads', name), buf);
+    return out(200, { url: '/u/' + name });
+  }
+
   if (route === 'POST /api/password') {
     // Logged-in user changes own password, or the admin sets anyone's.
     if (!who) return out(401, { error: 'ابتدا وارد شوید' });
@@ -341,6 +354,10 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'method not allowed', 'text/plain');
+    if (/^\/u\/[a-f0-9]{24}\.(jpg|png|webp)$/.test(url.pathname)) {
+      const f = path.join(DATA_DIR, 'uploads', url.pathname.slice(3));
+      return fs.readFile(f, (e, b) => e ? send(req, res, 404, 'not found', 'text/plain') : send(req, res, 200, b, MIME[path.extname(f)], { 'Cache-Control': 'public, max-age=31536000, immutable' }));
+    }
     if (url.pathname === '/healthz') return send(req, res, 200, { ok: 1, players: S.players.length, hosts: S.hosts.length, games: S.games.length });
     if (url.pathname === '/' || url.pathname === '/index.html') return send(req, res, 200, page(), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
     if (ADMIN_PATH && url.pathname === '/' + ADMIN_PATH) {

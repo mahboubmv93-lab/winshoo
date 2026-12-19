@@ -229,3 +229,10 @@
 - تب «ویدیو آموزشی» (#videos): از S.settings.videos؛ آپارات، یوتیوب یا mp4 مستقیم. پنل مدیر › «ویدیوهای آموزشی»: افزودن، ترتیب، حذف.
 - برش عکس روی لپ‌تاپ: عکس با createImageBitmap خوانده و روی canvas کشیده می‌شود.
 - تست: tests/test_server_admin_app_videos.py (با ADMIN_PATH=panel-test-7f3a روی پورت 3101).
+
+## Dec 19 2026 — scenario editor, host points strip, footer
+- Admin › سناریوها: «ویرایش» on each scenario edits name, short description, about text and main image; «ویرایش» on each role edits name, team, description and card image (or resets to default).
+- Images are uploaded to the server (POST /api/upload, admin only, ≤2MB) and served from /u/<hash>.jpg (DATA_DIR/uploads, immutable cache).
+- Home «بهترین گرداننده‌ها» strip sorts by and shows host points (h.likes); host cafe card shows player points.
+- Footer demo-version sentence removed.
+- Test: tests/test_server_scenario_editor.py.
