@@ -22,6 +22,9 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const COOKIE_SECURE = process.env.COOKIE_SECURE === '1';
 const SESSION_DAYS = 30;
+// Secret path for the admin login page, e.g. ADMIN_PATH=panel-3f9c... (set on the host, never in the repo).
+const ADMIN_PATH = String(process.env.ADMIN_PATH || '').replace(/[^\w-]/g, '');
+const ADMIN_SESSION_HOURS = 12;
 const MAX_BODY = 8 * 1024 * 1024;
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -112,7 +115,7 @@ function whoami(req) {
 }
 
 /* ---------------- rate limit ---------------- */
-const hits = new Map();
+const hits = new Map(), adminFails = [];
 const ipOf = req => (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 // count = false only checks; many players in one cafe share one Wi-Fi address, so logins count failures only
 function limited(req, key, max, windowMs, count = true) {
@@ -158,7 +161,7 @@ function page() {
   if (i < 0) throw new Error('main script not found');
   // Hold the main script until the shared data has loaded (ws-client.js starts it).
   html = html.slice(0, i) + '<script type="text/x-winshoo" id="wsmain">' + html.slice(i + 8);
-  html = html.replace('</head>', '<script>window.__WS_API=1</script><script src="/ws-client.js?v=' + clientVer + '" defer></script></head>');
+  html = html.replace('</head>', '<script>window.__WS_API=1' + (ADMIN_PATH ? ';window.__WS_ADMIN_GATE=1' : '') + '</script><script src="/ws-client.js?v=' + clientVer + '" defer></script></head>');
   PAGE = html; return html;
 }
 const clientVer = (() => { try { return crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, 'ws-client.js'))).digest('hex').slice(0, 8); } catch (e) { return '1'; } })();
@@ -205,10 +208,16 @@ async function api(req, res, url) {
     if (tooMany()) return out(429, { error: 'تعداد تلاش‌ها زیاد بود. چند دقیقه‌ی دیگر دوباره امتحان کنید.' });
     if (body.role === 'admin') {
       if (!ADMIN_PASSWORD) return out(503, { error: 'رمز مدیر روی سرور تنظیم نشده است.' });
+      // stricter limits: 5 failures per address and 30 failures overall per hour
+      const aFail = () => { limited(req, 'adminfail', 5, 15 * 60e3); adminFails.push(Date.now()); return out(401, { error: 'رمز اشتباه است' }); };
+      while (adminFails.length && Date.now() - adminFails[0] > 3600e3) adminFails.shift();
+      if (limited(req, 'adminfail', 5, 15 * 60e3, false) || adminFails.length >= 30) return out(429, { error: 'تعداد تلاش‌ها زیاد بود. بعداً دوباره امتحان کنید.' });
+      if (ADMIN_PATH) { const k = Buffer.from(String(body.key || '')), p = Buffer.from(ADMIN_PATH); if (k.length !== p.length || !crypto.timingSafeEqual(k, p)) { limited(req, 'adminfail', 5, 15 * 60e3); return out(401, { error: 'رمز اشتباه است' }); } }
       const a = Buffer.from(String(body.password || '')), b = Buffer.from(ADMIN_PASSWORD);
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return fail(401, { error: 'رمز اشتباه است' });
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return aFail();
       const t = newSession({ type: 'admin', id: 'admin' });
-      return out(200, { ok: 1 }, { 'Set-Cookie': sessionCookie(t, SESSION_DAYS * 86400) });
+      sessions[t].exp = Date.now() + ADMIN_SESSION_HOURS * 3600e3;
+      return out(200, { ok: 1 }, { 'Set-Cookie': sessionCookie(t, ADMIN_SESSION_HOURS * 3600) });
     }
     const type = { p: 'player', h: 'host', c: 'cafe' }[body.role];
     if (!type) return out(400, { error: 'نوع حساب نامعتبر است' });
@@ -334,8 +343,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'method not allowed', 'text/plain');
     if (url.pathname === '/healthz') return send(req, res, 200, { ok: 1, players: S.players.length, hosts: S.hosts.length, games: S.games.length });
     if (url.pathname === '/' || url.pathname === '/index.html') return send(req, res, 200, page(), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
+    if (ADMIN_PATH && url.pathname === '/' + ADMIN_PATH) {
+      const html = page().replace('window.__WS_ADMIN_GATE=1', 'window.__WS_ADMIN_GATE=1;window.__WS_ADMIN_KEY=' + JSON.stringify(ADMIN_PATH) + ";if(!location.hash)location.hash='admin'").replace('<meta name="robots" content="index, follow, max-image-preview:large">', '<meta name="robots" content="noindex, nofollow">');
+      return send(req, res, 200, html, 'text/html; charset=utf-8', { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
+    }
     const rel = decodeURIComponent(url.pathname.slice(1));
     if (rel === 'ws-client.js' || /^(img|lib)\/[\w.\-/]+$/.test(rel)) return serveStatic(req, res, rel);
+    if (rel === 'sw.js') return send(req, res, 200, fs.readFileSync(path.join(ROOT, 'sw.js')), 'application/javascript; charset=utf-8', { 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' });
     if (rel === 'robots.txt' || rel === 'sitemap.xml' || rel === 'manifest.json' || /^google[\w]+\.html$/.test(rel)) return serveStatic(req, res, rel);
     return send(req, res, 404, 'not found', 'text/plain');
   } catch (e) {

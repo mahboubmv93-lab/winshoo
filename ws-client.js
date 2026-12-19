@@ -133,7 +133,7 @@
     if (location.hash.slice(1) === h) B().render(); else location.hash = h;
   }
   window.wsLogin = async (role, phone, password) => {
-    try { await call('/api/login', { role, phone, password }); await afterAuth(); }
+    try { await call('/api/login', { role, phone, password, key: role === 'admin' ? window.__WS_ADMIN_KEY || '' : undefined }); if (role === 'admin' && location.pathname !== '/') { history.replaceState(null, '', '/#admin'); } await afterAuth(); }
     catch (e) { say(e.message); }
   };
   window.wsSignup = async (data, errEl) => {
