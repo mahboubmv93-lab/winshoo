@@ -483,7 +483,7 @@ tr.isout td:first-child{color:var(--mut)}
 .cropbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px;justify-items:center;max-width:100%}
 .cropbox h3{margin:0}.cropbox p{margin:0;text-align:center}
 .cropst{position:relative;overflow:hidden;border-radius:12px;background:#000;touch-action:none;cursor:grab;outline:2px solid var(--red)}
-.cropst.round{border-radius:50%}.cropst img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:0 0}
+.cropst canvas{display:block;pointer-events:none}.cropring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,255,255,.9);box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
 .cropz{display:flex;align-items:center;gap:10px;width:100%;max-width:320px}.cropz input{min-height:auto;padding:0;border:0;background:none;accent-color:var(--red)}
 .cropbt{gap:8px;flex-wrap:wrap;justify-content:center}
 .paycard{background:linear-gradient(135deg,#2a0c11,#130b0d);border:1px solid #4a1a20;border-radius:16px;padding:18px;display:grid;gap:6px}
@@ -676,15 +676,14 @@ async function shrink(file,ar=1,out=360){
  const im=await loadImg(file);
  return new Promise((ok,no)=>{
   const ov=document.createElement('div');ov.className='cropov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','برش عکس');
-  ov.innerHTML=`<div class="cropbox"><h3>برش عکس</h3><p class="tiny mut">عکس را با انگشت یا ماوس جابه‌جا کنید و با نوار زیر بزرگ یا کوچک کنید.</p><div class="cropst ${ar===1?'round':''}"><img alt=""></div><label class="cropz"><span>−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="بزرگ‌نمایی"><span>+</span></label><div class="row cropbt"><button type="button" class="btn s" data-k="no">انصراف</button><button type="button" class="btn o s" data-k="full">بدون برش</button><button type="button" class="btn p s" data-k="ok">برش و ذخیره</button></div></div>`;
+  ov.innerHTML=`<div class="cropbox"><h3>برش عکس</h3><p class="tiny mut">عکس را با انگشت یا ماوس جابه‌جا کنید و با نوار زیر بزرگ یا کوچک کنید.</p><div class="cropst"><canvas></canvas>${ar===1?'<i class="cropring"></i>':''}</div>${ar===1?'<p class="tiny mut">داخل دایره در پروفایل و کل مربع در کارت‌ها نمایش داده می‌شود.</p>':''}<label class="cropz"><span>−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="بزرگ‌نمایی"><span>+</span></label><div class="row cropbt"><button type="button" class="btn s" data-k="no">انصراف</button><button type="button" class="btn o s" data-k="full">بدون برش</button><button type="button" class="btn p s" data-k="ok">برش و ذخیره</button></div></div>`;
   document.body.appendChild(ov);
-  const st=ov.querySelector('.cropst'),img=ov.querySelector('img'),zr=ov.querySelector('input');
-  img.src=im.src;
-  const W=Math.min(320,window.innerWidth-56),H=Math.round(W/ar);st.style.width=W+'px';st.style.height=H+'px';
+  const st=ov.querySelector('.cropst'),cv=ov.querySelector('canvas'),zr=ov.querySelector('input'),cx=cv.getContext('2d');
+  const W=Math.min(320,window.innerWidth-56),H=Math.round(W/ar),dpr=Math.min(2,window.devicePixelRatio||1);st.style.width=W+'px';st.style.height=H+'px';cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
   const base=Math.max(W/im.width,H/im.height);let z=1,x=0,y=0;
   const sc=()=>base*z;
   const clamp=()=>{const w=im.width*sc(),h=im.height*sc();x=Math.min(0,Math.max(W-w,x));y=Math.min(0,Math.max(H-h,y))};
-  const draw=()=>{clamp();img.style.width=im.width*sc()+'px';img.style.height=im.height*sc()+'px';img.style.transform=`translate(${x}px,${y}px)`};
+  const draw=()=>{clamp();cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.imageSmoothingQuality='high';cx.drawImage(im,x,y,im.width*sc(),im.height*sc())};
   x=(W-im.width*base)/2;y=(H-im.height*base)/2;draw();
   const zoomTo=(nz,cx=W/2,cy=H/2)=>{nz=Math.max(1,Math.min(4,nz));const k=nz/z;x=cx-(cx-x)*k;y=cy-(cy-y)*k;z=nz;zr.value=z;draw()};
   zr.oninput=()=>zoomTo(+zr.value);

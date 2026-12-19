@@ -69,6 +69,8 @@ with sync_playwright() as p:
         pl.goto(U + '#me-settings'); w(pl, 900)
         pl.set_input_files('#pph', '/tmp/lt/wide.jpg'); w(pl, 600)
         chk(pl.locator('.cropov').count() == 1, f'{W}: crop window opens')
+        px = pl.evaluate("()=>{const c=document.querySelector('.cropst canvas'),d=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data;return [d[0],d[1],d[2]]}")
+        chk(px[0] > 150 and px[2] < 100, f'{W}: photo is visible in the crop window (center pixel {px})')
         bb = pl.locator('.cropbox').bounding_box(); chk(bb['x'] >= 0 and bb['x'] + bb['width'] <= W, f'{W}: crop window fits screen')
         if W == 390: pl.screenshot(path='/tmp/lt/crop390.png')
         stg = pl.locator('.cropst').bounding_box()
@@ -84,7 +86,7 @@ with sync_playwright() as p:
         pl.context.close()
     # host settings photo also crops
     hp.goto(U + '#host-settings'); w(hp, 800); hp.set_input_files('#hph', '/tmp/lt/wide.jpg'); w(hp, 600)
-    chk(hp.locator('.cropov .cropst.round').count() == 1, 'host photo crop window'); hp.click('.cropov [data-k=ok]'); w(hp, 1300)
+    chk(hp.locator('.cropov .cropring').count() == 1, 'host photo crop window'); hp.click('.cropov [data-k=ok]'); w(hp, 1300)
     hh = next(x for x in st(hp)['state']['hosts'] if x['id'] == hid); chk(dims(hp, hh.get('photo') or '') == [360, 360], 'host photo saved cropped')
     print('PROBLEMS', P); print('PAGE ERRORS', errs[:5])
     b.close()
