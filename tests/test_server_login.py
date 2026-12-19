@@ -76,7 +76,7 @@ with sync_playwright() as p:
     pg.goto(U+'#admin');pg.wait_for_timeout(1000)
     pg.fill('#apw','bad');pg.keyboard.press('Enter');pg.wait_for_timeout(800)
     ok(True,f'{W} admin wrong toast={toast()}')
-    pg.fill('#apw','Adm-Test-1');pg.keyboard.press('Enter');pg.wait_for_timeout(1500)
+    pg.fill('#apw','TestAdmin-123');pg.keyboard.press('Enter');pg.wait_for_timeout(1500)
     ok(pg.locator('#lo').count()==1,f'{W} admin login hash={pg.evaluate("location.hash")}')
     (pg.click('#lo') if pg.locator('#lo').count() else None);pg.wait_for_timeout(1000)
     pg.goto(U+'#login');pg.wait_for_timeout(800);pg.screenshot(path=f'/tmp/lt/login_{W}.png')

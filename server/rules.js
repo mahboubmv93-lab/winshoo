@@ -10,7 +10,7 @@ const PRIVATE = ['pw', 'phone', 'email', 'consent'];        // never shown to ot
 const PROTECTED = {                                          // only the admin may change these
   players: ['id', 'banned', 'joined'],
   hosts: ['id', 'uid', 'freeUsed', 'subEnd', 'active', 'banned', 'joined', 'likes', 'rating'],
-  cafes: ['id', 'uid', 'banned', 'joined', 'likes'],
+  cafes: ['id', 'uid', 'banned', 'joined', 'likes', 'approved'],
 };
 const MIN_GAME_MS = (process.env.MIN_GAME_MINUTES != null ? +process.env.MIN_GAME_MINUTES : 30) * 60e3, MAX_MONTH = 300, FREE_GAMES = 3;
 
@@ -72,6 +72,7 @@ function busyElsewhere(S, pid, hostId) {
   }
   return false;
 }
+const okCafe = c => c && !c.banned && c.approved !== false;
 const subOk = h => h && h.subEnd > Date.now();
 const canRun = h => subOk(h) || (h.freeUsed || 0) < FREE_GAMES;
 function changedKeys(a, b) {
@@ -156,7 +157,13 @@ function apply(S, who, ops, tools) {
         y.pw = old.pw;
         for (const f of PROTECTED[c]) { if (old[f] === undefined) delete y[f]; else y[f] = old[f]; }
         if (c === 'hosts') {
-          if (y.cafeId && !S.cafes.some(x => x.id === y.cafeId)) y.cafeId = old.cafeId || null;
+          if (y.cafeId && y.cafeId !== old.cafeId && !S.cafes.some(x => x.id === y.cafeId && okCafe(x))) y.cafeId = old.cafeId || null;
+        }
+        if (c === 'players') {
+          // a player may follow up to 4 hosts and belong to 1 cafe
+          const hs = Array.isArray(y.myHosts) ? y.myHosts : [];
+          y.myHosts = [...new Set(hs.map(String))].filter(id => S.hosts.some(h => h.id === id)).slice(0, 4);
+          if (y.myCafe && y.myCafe !== old.myCafe && !S.cafes.some(x => x.id === y.myCafe && okCafe(x))) y.myCafe = old.myCafe || null;
         }
         if (y.phone !== old.phone) {
           const ph = String(y.phone || '');

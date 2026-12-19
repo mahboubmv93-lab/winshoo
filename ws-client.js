@@ -58,7 +58,7 @@
   async function fetchState(force) {
     const j = await call('/api/state' + (force ? '' : '?v=' + encodeURIComponent(ver) + '&s=' + encodeURIComponent(sid)));
     if (j.same) return null;
-    ver = j.v; sid = j.session ? j.session.type + j.session.id : '';
+    ver = j.v; sid = j.session ? j.session.type + j.session.id + (j.session.asAdmin ? '*' : '') : '';
     return j;
   }
   function safeToRender() {
@@ -146,6 +146,16 @@
     const j = await fetchState(true).catch(() => null); if (j) adopt(j, false);
     B().W = null;
     if (location.hash.slice(1) === 'home') B().render(); else location.hash = 'home';
+  };
+  window.wsAs = async (type, id) => {
+    await window.wsFlush().catch(() => { });
+    try { await call('/api/as', { type, id }); B().W = null; await afterAuth('وارد پنل این حساب شدید. هر تغییری بدهید به نام همین حساب ثبت می‌شود.'); }
+    catch (e) { say(e.message); }
+  };
+  window.wsUnAs = async () => {
+    await window.wsFlush().catch(() => { });
+    try { await call('/api/unas', {}); } catch (e) { }
+    B().W = null; await afterAuth();
   };
   window.wsPassword = async (data) => { try { await call('/api/password', data); say('رمز عوض شد'); return true; } catch (e) { say(e.message); return false; } };
 

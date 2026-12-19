@@ -108,7 +108,7 @@ function whoami(req) {
   if (s.type === 'admin') return { type: 'admin', id: 'admin', name: 'مدیر کل', token: t };
   const rec = rules.account(S, s.type, s.id);
   if (!rec || rec.banned || (s.type === 'host' && rec.active === false)) return null;
-  return { type: s.type, id: s.id, name: s.type === 'cafe' ? rec.name : rec.name, token: t };
+  return { type: s.type, id: s.id, name: rec.name, token: t, asAdmin: !!s.asAdmin, adm: s.adm };
 }
 
 /* ---------------- rate limit ---------------- */
@@ -188,8 +188,8 @@ async function api(req, res, url) {
 
   if (route === 'GET /api/state') {
     const v = String(version);
-    if (url.searchParams.get('v') === v && url.searchParams.get('s') === (who ? who.type + who.id : '')) return out(200, { v, same: 1 });
-    return out(200, { v, state: stateFor(who), session: who ? { type: who.type, id: who.id, name: who.name } : null });
+    if (url.searchParams.get('v') === v && url.searchParams.get('s') === (who ? who.type + who.id + (who.asAdmin ? '*' : '') : '')) return out(200, { v, same: 1 });
+    return out(200, { v, state: stateFor(who), session: who ? { type: who.type, id: who.id, name: who.name, asAdmin: who.asAdmin || undefined } : null });
   }
   if (req.method !== 'POST') return out(404, { error: 'not found' });
   // Only same-origin browsers may change data (blocks cross-site form posts).
@@ -244,13 +244,21 @@ async function api(req, res, url) {
       rec = { id: uniqueId('Win', 10, allIds), name, phone: ph, city, email: em, pw: hashPw(pw), consent: !!body.consent, joined: Date.now(), photo: '', bio: '' };
       S.players.push(rec);
     } else if (r === 'h') {
-      const name = clean(body.name, 60), own = !!body.personal, cafe = clean(body.cafe, 60);
+      const name = clean(body.name, 60), own = !!body.personal;
+      let cafe = clean(body.cafe, 60);
+      const okCafe = c => c && !c.banned && c.approved !== false;
+      const cq = String(body.cafeId || '').trim();
+      let link = cq && S.cafes.find(c => c.id === cq);
+      if (!link && /^winc\d{6}$/i.test(cafe)) link = S.cafes.find(c => (c.uid || '').toLowerCase() === cafe.toLowerCase());
+      if (link && !okCafe(link)) return bad('این کافه هنوز توسط مدیر سایت تأیید نشده است. اسم کافه را بنویسید یا بعداً از تنظیمات وصل شوید.');
+      if (!link && /^winc\d{6}$/i.test(cafe)) return bad('کافه‌ای با این کد پیدا نشد.');
+      if (link) cafe = link.name;
       if (name.split(' ').length < 2) return bad('نام و نام خانوادگی را کامل بنویسید.');
       if (S.hosts.some(x => x.phone === ph)) return bad('با این شماره قبلاً حساب گرداننده ساخته شده. از بخش ورود وارد شوید.');
       if (!own && !cafe) return bad('اسم کافه را وارد کنید، یا گزینه‌ی «شخصی» را بزنید.');
-      if (!own && S.hosts.some(x => x.cafe === cafe)) return bad('کافه‌ای با این اسم قبلاً ثبت شده.');
       type = 'host';
       rec = { id: 'H' + Date.now() + crypto.randomInt(100, 999), uid: uniqueId('Wing', 6, allIds), name, phone: ph, cafe: own ? 'گرداننده شخصی · ' + name : cafe, personal: own, city, addr: '', bio: '', tel: '', img: 'br3', photo: '', rating: 0, likes: 0, subEnd: Date.now(), freeUsed: 0, active: true, pw: hashPw(pw), joined: Date.now() };
+      if (link && !own) rec.cafeId = link.id;
       S.hosts.push(rec);
     } else if (r === 'c') {
       const owner = clean(body.owner, 60), name = clean(body.name, 60), addr = clean(body.addr, 200);
@@ -260,12 +268,29 @@ async function api(req, res, url) {
       if (addr.length < 5) return bad('آدرس کافه را کامل وارد کنید.');
       if (S.cafes.some(x => x.phone === ph)) return bad('با این شماره قبلاً کافه ثبت شده. از بخش ورود وارد شوید.');
       type = 'cafe';
-      rec = { id: 'C' + Date.now() + crypto.randomInt(100, 999), uid: uniqueId('Winc', 6, allIds), owner, name, city, addr, phone: ph, pw: hashPw(pw), img: '', photo: '', likes: 0, joined: Date.now() };
+      rec = { id: 'C' + Date.now() + crypto.randomInt(100, 999), uid: uniqueId('Winc', 6, allIds), owner, name, city, addr, phone: ph, pw: hashPw(pw), img: '', photo: '', likes: 0, approved: false, joined: Date.now() };
       S.cafes.push(rec);
     } else return bad('نوع حساب نامعتبر است');
     changed();
     const t = newSession({ type, id: rec.id });
     return out(200, { ok: 1, id: rec.id, uid: rec.uid || rec.id }, { 'Set-Cookie': sessionCookie(t, SESSION_DAYS * 86400) });
+  }
+
+  if (route === 'POST /api/as') {
+    // The site admin opens a player, host or cafe panel as that account.
+    if (!who || who.type !== 'admin') return out(403, { error: 'فقط مدیر کل' });
+    const type = body.type, rec = ['player', 'host', 'cafe'].includes(type) && rules.account(S, type, String(body.id || ''));
+    if (!rec) return out(404, { error: 'حساب پیدا نشد' });
+    const t = newSession({ type, id: rec.id, asAdmin: true, adm: who.token });
+    return out(200, { ok: 1 }, { 'Set-Cookie': sessionCookie(t, SESSION_DAYS * 86400) });
+  }
+  if (route === 'POST /api/unas') {
+    const cur = cookies(req).ws_sid, s = cur && sessions[cur];
+    if (!s || !s.asAdmin) return out(400, { error: 'not impersonating' });
+    const a = sessions[s.adm];
+    delete sessions[cur]; sessDirty = true;
+    if (!a || a.type !== 'admin' || a.exp < Date.now()) return out(200, { ok: 1 }, { 'Set-Cookie': sessionCookie('', 0) });
+    return out(200, { ok: 1 }, { 'Set-Cookie': sessionCookie(s.adm, Math.floor((a.exp - Date.now()) / 1000)) });
   }
 
   if (route === 'POST /api/password') {

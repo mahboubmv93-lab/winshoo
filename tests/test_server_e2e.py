@@ -61,6 +61,15 @@ with sync_playwright() as p:
     cafe = next(x for x in cst['state']['cafes'] if x['id'] == cst['session']['id'])
     chk(re.fullmatch(r'Winc\d{6}', cafe['uid']) is not None, f"cafe id {cafe['uid']}")
 
+    chk(cafe.get('approved') is False, 'new cafe waits for admin approval')
+    # ---------- admin approves the cafe ----------
+    a0 = ctx(); a0.goto(U + '#admin'); wait(a0, 900); a0.fill('#apw', 'TestAdmin-123'); a0.click('#adf button'); wait(a0, 1200)
+    a0.goto(U + '#admin-cafes'); wait(a0, 800)
+    a0.click(f'[data-cok="{cafe["id"]}"]'); wait(a0, 1200)
+    cafe = next(x for x in api_state(cf)['state']['cafes'] if x['id'] == cafe['id'])
+    chk(cafe.get('approved') is True, 'admin approved the cafe')
+    a0.context.close()
+
     # ---------- host signs up and links the cafe ----------
     hp = ctx(); hp.goto(U + '#signup'); wait(hp, 900); hp.click('[data-role=h]'); wait(hp, 200)
     hp.fill('#g1', 'امیر گرداننده'); hp.fill('#g2', '09125559999'); hp.fill('#g3', 'تهران'); hp.fill('#g4', 'کافه تست گرداننده'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
