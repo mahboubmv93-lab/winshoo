@@ -162,7 +162,7 @@ function page() {
   PAGE = html; return html;
 }
 const clientVer = (() => { try { return crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, 'ws-client.js'))).digest('hex').slice(0, 8); } catch (e) { return '1'; } })();
-const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
+const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.json': 'application/manifest+json; charset=utf-8', '.html': 'text/html; charset=utf-8' };
 function serveStatic(req, res, rel) {
   const f = path.resolve(ROOT, rel);
   if (!f.startsWith(ROOT + path.sep)) return send(req, res, 404, 'not found', 'text/plain');
@@ -336,6 +336,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/' || url.pathname === '/index.html') return send(req, res, 200, page(), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
     const rel = decodeURIComponent(url.pathname.slice(1));
     if (rel === 'ws-client.js' || /^(img|lib)\/[\w.\-/]+$/.test(rel)) return serveStatic(req, res, rel);
+    if (rel === 'robots.txt' || rel === 'sitemap.xml' || rel === 'manifest.json' || /^google[\w]+\.html$/.test(rel)) return serveStatic(req, res, rel);
     return send(req, res, 404, 'not found', 'text/plain');
   } catch (e) {
     if (!e.code || typeof e.code !== 'number') console.error(e);
