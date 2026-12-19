@@ -72,10 +72,10 @@ with sync_playwright() as p:
         pl.fill('#mh', ''); pl.click('#mh'); pl.type('#mh', h['uid'], delay=10); w(pl, 300)
         if pl.locator('#mhs .pkit').count(): pl.locator('#mhs .pkit').first.dispatch_event('mousedown')
         w(pl, 900)
-    pl.fill('#mc', '') if pl.locator('#mc').count() else None
-    if pl.locator('#mc').count():
-        pl.click('#mc'); pl.type('#mc', cafe['uid'], delay=10); w(pl, 300)
-        if pl.locator('#mcs .pkit').count(): pl.locator('#mcs .pkit').first.dispatch_event('mousedown')
+    pl.fill('#myc', '') if pl.locator('#myc').count() else None
+    if pl.locator('#myc').count():
+        pl.click('#myc'); pl.type('#myc', cafe['uid'], delay=10); w(pl, 300)
+        if pl.locator('#mycs .pkit').count(): pl.locator('#mycs .pkit').first.dispatch_event('mousedown')
     w(pl, 1500)
     me = next(x for x in st(pl)['state']['players'] if x['id'] == pid)
     chk(len(me.get('myHosts') or []) == 4, f"player follows 4 hosts (got {len(me.get('myHosts') or [])})")

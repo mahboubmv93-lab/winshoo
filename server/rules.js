@@ -224,7 +224,14 @@ function apply(S, who, ops, tools) {
         no(op, 'report'); continue;
       }
       case 'subReq': {
-        if (!old && v && who.type === 'host' && v.hostId === me) { put({ ...clone(v), status: 'pending', date: Date.now() }); continue; }
+        if (!old && v && who.type === 'host' && v.hostId === me) {
+          const PL = [[1, 0], [6, 5], [12, 10]], pl = PL[v.plan] ? v.plan : 0, [m, d] = PL[pl];
+          if (S.subReq.some(r => r.hostId === me && r.status === 'pending')) { no(op, 'pending exists'); continue; }
+          const ref = String(v.ref || '').slice(0, 30), rc = typeof v.receipt === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v.receipt) && v.receipt.length < 600000 ? v.receipt : '';
+          const price = +((S.settings || {}).price) || 299000;
+          put({ id: v.id, hostId: me, plan: pl, amount: Math.round(price * m * (100 - d) / 100 / 100) * 100, ref, card4: String(v.card4 || '').replace(/\D/g, '').slice(0, 4), paidAt: String(v.paidAt || '').slice(0, 60), receipt: rc, status: 'pending', date: Date.now() });
+          continue;
+        }
         no(op, 'subscription request'); continue;
       }
       default: no(op, 'admin only');

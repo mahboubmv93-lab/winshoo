@@ -160,9 +160,9 @@ with sync_playwright() as p:
     st = api_state(ad); chk(st['session'] and st['session']['type'] == 'admin', 'admin logged in')
     chk(all('pw' not in x for x in st['state']['players']), 'admin never receives password hashes')
     # host asks for subscription, admin approves
-    hp.goto(U + '#host-sub'); wait(hp, 800)
-    btn = hp.locator('#pay, [data-pay], button:has-text("پرداخت")').first
-    btn.click(); wait(hp, 1500)
+    ad.goto(U + '#admin-settings'); wait(ad, 800); ad.fill('#sc1', '6037991122334455'); ad.fill('#sc2', 'مدیر تست'); ad.click('#stf button.btn.p'); wait(ad, 1200)
+    hp.goto(U + '#host-sub'); wait(hp, 1500)
+    hp.click('#pay'); wait(hp, 600); hp.fill('#sp1', '55667788'); hp.fill('#sp2', '1234'); hp.click('#spf button.btn.p'); wait(hp, 1500)
     st = api_state(ad); req = [r for r in st['state']['subReq'] if r['hostId'] == hid]
     chk(len(req) == 1 and req[0]['status'] == 'pending', 'subscription request reached admin')
     ad.goto(U + '#admin-subs'); wait(ad, 9500)
