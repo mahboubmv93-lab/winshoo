@@ -19,7 +19,9 @@ const rules = require('./rules');
 const ROOT = path.resolve(__dirname, '..');
 const PORT = +process.env.PORT || 3000;
 // Cafe Bazaar in-app billing: RSA public key from the Bazaar panel (base64), and product ids for the 1/6/12-month plans.
-const BAZAAR_KEY = process.env.BAZAAR_RSA ? '-----BEGIN PUBLIC KEY-----\n' + process.env.BAZAAR_RSA.replace(/\s+/g, '').match(/.{1,64}/g).join('\n') + '\n-----END PUBLIC KEY-----\n' : null;
+// Public key of app ir.winshoo.app from pishkhan.cafebazaar.ir (not secret). BAZAAR_RSA env overrides it (tests use their own key).
+const BAZAAR_RSA = process.env.BAZAAR_RSA || 'MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwCoTPfire2aCz9hZC73pgCL01UlxFaiabs1b1YcqPCH5DbCp19KxF/oARkpo1dRR9KzsZ8Pnrp7d2uHf3Hqs2i98M52y0ozpnZAiI78aDr7dRjGWQLjxtTOFSCtb61WIpVskGr6H7XLjKPlitWk21gB2niFd+4fBJKgHG+wH/r6LEE1wWmFAPKf5zXNUy48st/2H61h9IlgXa14yWnJwcwo1dPGRhKsHPP2/azfZDECAwEAAQ==';
+const BAZAAR_KEY = BAZAAR_RSA ? '-----BEGIN PUBLIC KEY-----\n' + BAZAAR_RSA.replace(/\s+/g, '').match(/.{1,64}/g).join('\n') + '\n-----END PUBLIC KEY-----\n' : null;
 const BAZAAR_SKUS = ['sub_1m', 'sub_6m', 'sub_12m'];
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
