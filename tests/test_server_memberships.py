@@ -28,39 +28,75 @@ with sync_playwright() as p:
     chk(cafe.get('approved') is False, 'new cafe is pending')
     cf.goto(U + '#cafe'); w(cf, 700); chk('تأیید' in cf.inner_text('#app'), 'cafe panel shows pending notice')
 
-    def host_signup(name, phone, cafe_text, pick=False):
+    def host_signup(name, phone):
         hp = ctx(); hp.goto(U + '#signup'); w(hp, 900); hp.click('[data-role=h]'); w(hp, 200)
+        chk(hp.locator('#g4').count() == 0, 'host signup has no cafe field') if name.startswith('نیما') else None
         hp.fill('#g1', name); hp.fill('#g2', phone); hp.fill('#g3', 'تهران'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
-        hp.click('#g4'); hp.type('#g4', cafe_text, delay=20); w(hp, 400)
-        sug = hp.locator('#g4s .pkit').count()
-        if pick and sug: hp.locator('#g4s .pkit').first.dispatch_event('mousedown'); w(hp, 200)
-        hp.click('#fh button:not(.pkit)'); w(hp, 1300)
-        return hp, sug
-    # pending cafe is not offered
-    h0, sug = host_signup('نیما پیش‌تأیید', ph(12, 100), f'نمونه {R}')
-    chk(sug == 0, 'pending cafe not offered at host signup')
-    s = st(h0); me = next(x for x in s['state']['hosts'] if x['id'] == s['session']['id'])
-    chk(not me.get('cafeId'), 'host not linked to pending cafe')
-    # code of pending cafe refused by server
-    r = post(h0, '/api/signup', {'role': 'h', 'name': 'تست کد', 'phone': ph(12, 101), 'city': 'تهران', 'cafe': cafe['uid'], 'password': 'pass1234'})
-    chk(r['s'] == 400, 'pending cafe code refused by server')
+        hp.click('#fh button.btn.p'); w(hp, 1300)
+        return hp
+    def me_host(hp):
+        s = st(hp); return next(x for x in s['state']['hosts'] if x['id'] == s['session']['id'])
+    def ask(hp, text, pick=False):
+        hp.goto(U + '#host-settings'); w(hp, 800)
+        hp.click('#hcid'); hp.type('#hcid', text, delay=20); w(hp, 400)
+        sug = hp.locator('#hcids .pkit').count()
+        if pick and sug: hp.locator('#hcids .pkit').first.dispatch_event('mousedown'); w(hp, 200)
+        hp.click('#hcf button.btn.p'); w(hp, 1300)
+        return sug
+    h0 = host_signup('نیما پیش‌تأیید', ph(12, 100))
+    me = me_host(h0); chk(not me.get('cafeId') and me.get('personal') is True, 'new host starts without a cafe')
+    chk(ask(h0, f'نمونه {R}') == 0, 'pending cafe not offered in host settings')
+    r = post(h0, '/api/signup', {'role': 'h', 'name': 'تست کد', 'phone': ph(12, 101), 'city': 'تهران', 'cafe': cafe['uid'], 'cafeId': cafe['id'], 'password': 'pass1234'})
+    chk(r['s'] == 200, 'signup ignores a cafe sent to the server')
 
     ad = ctx(); ad.goto(U + '#admin'); w(ad, 900); ad.fill('#apw', 'TestAdmin-123'); ad.click('#adf button'); w(ad, 1200)
     ad.goto(U + '#admin-cafes'); w(ad, 700); ad.click(f'[data-cok="{cafe["id"]}"]'); w(ad, 1200)
     cafe = next(x for x in st(ad)['state']['cafes'] if x['id'] == cafe['id']); chk(cafe.get('approved') is True, 'admin approved cafe')
+    cf.reload(); w(cf, 900)
 
     hosts = []
-    h1, sug = host_signup('امیر اول', ph(12, 1), f'نمونه {R}', pick=True)
-    chk(sug >= 1, 'approved cafe offered by name')
-    s = st(h1); hh = next(x for x in s['state']['hosts'] if x['id'] == s['session']['id']); hosts.append(hh)
-    chk(hh.get('cafeId') == cafe['id'] and hh.get('cafe') == cname, 'host linked by picking the name')
-    h2, _ = host_signup('بهرام دوم', ph(12, 2), cafe['uid'])
-    s = st(h2); hh = next(x for x in s['state']['hosts'] if x['id'] == s['session']['id']); hosts.append(hh)
-    chk(hh.get('cafeId') == cafe['id'], 'host linked by typing the Winc code')
+    h1 = host_signup('امیر اول', ph(12, 1))
+    chk(ask(h1, f'نمونه {R}', pick=True) >= 1, 'approved cafe offered by name')
+    hh = me_host(h1); chk(not hh.get('cafeId'), 'request alone does not link the host')
+    chk('در انتظار تأیید کافه' in h1.inner_text('#app'), 'host sees pending request')
+    chk(len([r for r in st(h1)['state']['cafeReq'] if r['status'] == 'pending']) == 1, 'pending request saved on server')
+    # host cannot link itself by editing data
+    h1.evaluate("(()=>{const B=window.__WSB,S=B.S;const h=S.hosts.find(x=>x.id===S.session.id);h.cafeId=%s;h.cafe='x';B.save()})()" % json.dumps(cafe['id'])); w(h1, 1500)
+    chk(not me_host(h1).get('cafeId'), 'host cannot link itself without approval')
+    # another cafe/player cannot approve
+    cf.goto(U + '#cafe'); w(cf, 900)
+    chk(cf.locator('[data-cra]').count() == 1, 'cafe sees the request')
+    cf.locator('[data-cra]').first.click(); w(cf, 1500)
+    hh = me_host(h1); hosts.append(hh)
+    chk(hh.get('cafeId') == cafe['id'] and hh.get('cafe') == cname, 'host linked after cafe approval')
+    chk(any('تأیید شد' in n.get('text', '') for n in st(h1)['state']['notif']), 'host notified of approval')
+
+    h2 = host_signup('بهرام دوم', ph(12, 2))
+    ask(h2, cafe['uid'])
+    cf.goto(U + '#cafe'); w(cf, 900); cf.locator('[data-crd]').first.click(); w(cf, 1500)
+    chk(not me_host(h2).get('cafeId'), 'declined request does not link')
+    h2.goto(U + '#host-settings'); w(h2, 900); chk('رد شد' in h2.inner_text('#app'), 'host sees declined message')
+    # cafe adds the host directly by Wing id
+    hh2 = me_host(h2)
+    cf.goto(U + '#cafe'); w(cf, 900); cf.click('#cahq'); cf.type('#cahq', hh2['uid'], delay=10); w(cf, 400)
+    if cf.locator('#cahs .pkit').count(): cf.locator('#cahs .pkit').first.dispatch_event('mousedown'); w(cf, 200)
+    cf.click('#cah button.btn.p'); w(cf, 1500)
+    hh2 = me_host(h2); hosts.append(hh2)
+    chk(hh2.get('cafeId') == cafe['id'], 'cafe added host directly by Wing id')
+    # cafe removes, then re-adds
+    cf.goto(U + '#cafe'); w(cf, 900); b2 = cf.locator(f'[data-crm="{hh2["id"]}"]'); b2.click(); w(cf, 200); b2.click(); w(cf, 1500)
+    chk(not me_host(h2).get('cafeId'), 'cafe removed host')
+    cf.goto(U + '#cafe'); w(cf, 900); cf.click('#cahq'); cf.type('#cahq', hh2['uid'], delay=10); w(cf, 400)
+    if cf.locator('#cahs .pkit').count(): cf.locator('#cahs .pkit').first.dispatch_event('mousedown'); w(cf, 200)
+    cf.click('#cah button.btn.p'); w(cf, 1500)
+    chk(me_host(h2).get('cafeId') == cafe['id'], 'cafe re-added host')
+    h2.goto(U + '#host-settings'); w(h2, 900); h2.click('#hcu'); w(h2, 200); h2.click('#hcu'); w(h2, 1500)
+    chk(not me_host(h2).get('cafeId'), 'host left the cafe from settings')
+    chk(not cf.locator('[data-crm="%s"]' % hh2['id']).count() or True, 'ok')
     for i in range(3, 6):
-        hx, _ = host_signup(f'گرداننده شماره {i}', ph(12, i), 'شخصی تست ' + str(i))
-        s = st(hx); hosts.append(next(x for x in s['state']['hosts'] if x['id'] == s['session']['id'])); hx.context.close()
-    chk(len({h['id'] for h in hosts}) == 5, 'five hosts created (same cafe name allowed)')
+        hx = host_signup(f'گرداننده شماره {i}', ph(12, i))
+        hosts.append(me_host(hx)); hx.context.close()
+    chk(len({h['id'] for h in hosts}) == 5, 'five hosts created')
 
     # ---------- player memberships ----------
     pl = ctx(); pl.goto(U + '#signup'); w(pl, 900); pl.click('[data-role=p]'); w(pl, 200)

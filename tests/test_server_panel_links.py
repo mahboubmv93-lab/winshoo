@@ -5,7 +5,7 @@ def signup(pg,role,ph):
   if role=='p':
     pg.fill('#u1','مریم احمدی');pg.fill('#u2',ph);pg.fill('#u3','تهران');pg.fill('#u4','pass123');pg.fill('#u5','pass123');pg.click('#fu button.btn.p')
   elif role=='h':
-    pg.fill('#g1','علی رضایی');pg.fill('#g2',ph);pg.fill('#g3','اهواز');pg.check('#g5');pg.fill('#g6','pass123');pg.fill('#g7','pass123');pg.click('#fh button.btn.p')
+    pg.fill('#g1','علی رضایی');pg.fill('#g2',ph);pg.fill('#g3','اهواز');pg.fill('#g6','pass123');pg.fill('#g7','pass123');pg.click('#fh button.btn.p')
   else:
     for i,v in zip(range(1,8),['رضا محمدی','کافه '+ph[-4:],'اهواز','خیابان یک',ph,'pass123','pass123']):pg.fill(f'#c{i}',v)
     pg.click('#fc button.btn.p')

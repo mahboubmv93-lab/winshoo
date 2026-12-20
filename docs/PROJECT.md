@@ -245,3 +245,11 @@
 - User decision: hosts who install from Cafe Bazaar pay for subscriptions with Bazaar in-app payment; site and direct-APK users keep card-to-card with admin approval.
 - Bazaar products (consumable): sub_1m, sub_6m, sub_12m = 1/6/12 months. Server POST /api/bazaar verifies the RSA-SHA1 signature (Bazaar public key embedded in server.js; env BAZAAR_RSA overrides), package ir.winshoo.app, developerPayload = host id, one use per purchaseToken (S.bazaarOrders), then extends subEnd and logs an approved subReq (via:'bazaar').
 - Test: tests/test_server_bazaar.py.
+
+## Host ↔ cafe membership (Dec 20 2026)
+- Host signup has no cafe field; every new host starts as «گرداننده شخصی».
+- In host settings the host picks a cafe by name or Winc code and sends a membership request (`S.cafeReq`, status pending). Only one pending request at a time; the host can cancel it.
+- The cafe owner approves or declines in the cafe panel. Approval links the host (cafeId, cafe name, city) and cancels the host's other pending requests; the host gets a notification either way.
+- The cafe owner can also add a host directly by name or Wing ID (linked at once), and remove a linked host.
+- The host can leave its cafe from settings (request with status `left`). A host can never set `cafeId` on its own account; the server only changes it through `cafeReq`.
+- Old games and points stay with the cafe they were recorded for.

@@ -72,12 +72,15 @@ with sync_playwright() as p:
 
     # ---------- host signs up and links the cafe ----------
     hp = ctx(); hp.goto(U + '#signup'); wait(hp, 900); hp.click('[data-role=h]'); wait(hp, 200)
-    hp.fill('#g1', 'امیر گرداننده'); hp.fill('#g2', '09125559999'); hp.fill('#g3', 'تهران'); hp.fill('#g4', 'کافه تست گرداننده'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
+    hp.fill('#g1', 'امیر گرداننده'); hp.fill('#g2', '09125559999'); hp.fill('#g3', 'تهران'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
     hp.click('#fh button'); wait(hp, 1200)
     hst = api_state(hp); chk(hst['session'] and hst['session']['type'] == 'host', 'host signed up')
     hid = hst['session']['id']; host = next(x for x in hst['state']['hosts'] if x['id'] == hid)
     chk(re.fullmatch(r'Wing\d{6}', host['uid']) is not None, f"host id {host['uid']}")
-    hp.goto(U + '#host-settings'); wait(hp, 600); hp.fill('#hcid', cafe['uid']); hp.click('#hcf button'); wait(hp, 1000)
+    hp.goto(U + '#host-settings'); wait(hp, 600); hp.fill('#hcid', cafe['uid']); hp.click('#hcf button.btn.p'); wait(hp, 1200)
+    hst = api_state(hp); host = next(x for x in hst['state']['hosts'] if x['id'] == hid)
+    chk(not host.get('cafeId'), 'host request waits for the cafe')
+    cf.goto(U + '#cafe'); wait(cf, 900); cf.locator('[data-cra]').first.click(); wait(cf, 1300)
     hst = api_state(hp); host = next(x for x in hst['state']['hosts'] if x['id'] == hid)
     chk(host.get('cafeId') == cafe['id'], 'host linked to cafe on server')
 

@@ -24,7 +24,7 @@ with sync_playwright() as p:
     hp = c.new_page(); hp.set_default_timeout(8000); hp.on('pageerror', lambda e: errs.append(str(e)))
     hp.goto(U + '#signup'); hp.wait_for_timeout(900); hp.click('[data-role=h]'); hp.wait_for_timeout(200)
     hp.fill('#g1', 'رضا بازاری'); hp.fill('#g2', f'0935{R}0'); hp.fill('#g3', 'تهران'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
-    hp.fill('#g4', 'شخصی'); hp.click('#fh button:not(.pkit)'); hp.wait_for_timeout(1300)
+    hp.click('#fh button:not(.pkit)'); hp.wait_for_timeout(1300)
     hid = st(hp)['session']['id']
     hp.goto(U + '#host-sub'); hp.wait_for_timeout(900)
     chk('کافه‌بازار' in hp.inner_text('#pay'), 'pay button says Cafe Bazaar inside Bazaar app')

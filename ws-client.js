@@ -6,7 +6,7 @@
  */
 (function () {
   'use strict';
-  const ARR = ['players', 'hosts', 'cafes', 'games', 'subReq', 'rates', 'reports', 'invites', 'awards', 'notif', 'sms', 'scen'];
+  const ARR = ['players', 'hosts', 'cafes', 'games', 'subReq', 'rates', 'reports', 'invites', 'awards', 'notif', 'sms', 'scen', 'cafeReq'];
   const keyOf = x => (x && (x.id != null ? String(x.id) : x._k != null ? String(x._k) : null));
   const rid = () => Math.random().toString(36).slice(2, 10);
   let base = null, ver = '', sid = '', timer = null, busy = false, pending = false, lastFail = 0;

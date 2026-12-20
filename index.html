@@ -897,12 +897,10 @@ function vLogin(){
  <label>رمز عبور * <span class="tiny mut">(حداقل ۶ کاراکتر)</span><input id="c6" type="password" autocomplete="new-password"></label>
  <label>تکرار رمز عبور *<input id="c7" type="password" autocomplete="new-password"></label>
  <p class="tiny mut" style="margin:0">اطلاعات شما فقط برای ساخت حساب، ورود و نمایش رتبه استفاده می‌شود و شماره‌ی موبایل به کسی نشان داده نمی‌شود. <a class="red" href="#privacy" target="_self">حریم خصوصی</a></p><p class="err small" id="cerr" hidden></p><button class="btn p">ثبت کافه</button></form>`;
- else if(m==='up'&&R==='h')b=`<h2>ثبت‌نام گرداننده</h2><p class="mut small">همه‌ی فیلدها اجباری هستند. بعد از ثبت‌نام یک شناسه‌ی گرداننده (مثل Wing123456) می‌گیرید و وارد پنل خودتان می‌شوید.</p><form id="fh" class="grid" novalidate>
+ else if(m==='up'&&R==='h')b=`<h2>ثبت‌نام گرداننده</h2><p class="mut small">همه‌ی فیلدها اجباری هستند. بعد از ثبت‌نام یک شناسه‌ی گرداننده (مثل Wing123456) می‌گیرید و وارد پنل خودتان می‌شوید. برای اتصال به کافه، بعداً از «تنظیمات» درخواست عضویت بفرستید.</p><form id="fh" class="grid" novalidate>
  <label>نام و نام خانوادگی *<input id="g1" value="${esc(auth.name||'')}" placeholder="مثلاً علی رضایی" autocomplete="name"></label>
  <label>شماره تماس *<input id="g2" value="${esc(auth.phone||'')}" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹"></label>
  <label>شهر *<input id="g3" placeholder="مثلاً اهواز"></label>
- <label>اسم یا کد کافه *<div class="pkw"><input id="g4" placeholder="اسم کافه یا کد کافه (مثل Winc123456)" autocomplete="off"><div class="pkl" id="g4s" hidden></div></div><input type="hidden" id="g4id"><span class="tiny mut" id="g4h">اگر کافه‌تان در وین‌شو ثبت شده، با تایپ اسم یا کد آن را از فهرست انتخاب کنید.</span></label>
- <label class="row" style="flex-wrap:nowrap;display:flex"><input type="checkbox" id="g5" style="width:22px;min-height:22px;flex:none"><span class="small">کافه ندارم و شخصی بازی می‌گردانم</span></label>
  <label>رمز عبور * <span class="tiny mut">(حداقل ۶ کاراکتر)</span><input id="g6" type="password" autocomplete="new-password"></label>
  <label>تکرار رمز عبور *<input id="g7" type="password" autocomplete="new-password"></label>
  <p class="tiny mut" style="margin:0">اطلاعات شما فقط برای ساخت حساب، ورود و نمایش رتبه استفاده می‌شود و شماره‌ی موبایل به کسی نشان داده نمی‌شود. <a class="red" href="#privacy" target="_self">حریم خصوصی</a></p><p class="err small" id="gerr" hidden></p><button class="btn p">ثبت‌نام گرداننده</button></form>`;
@@ -945,23 +943,17 @@ function bindLogin(){
   const id=newId();
   const p={id,name,phone:ph,city,email:em,pw:hp(pw),consent:$('#cs').checked,joined:Date.now(),photo:'',bio:''};
   S.players.push(p);save();toast('خوش آمدید! شناسه‌ی شما: '+id);enter({p})};
- const fh=$('#fh');if(fh){const g5=$('#g5');g5.onchange=()=>{$('#g4').disabled=g5.checked;if(g5.checked){$('#g4').value='';$('#g4id').value=''}};
-  const g4=$('#g4'),g4h=$('#g4h'),setC=c=>{g4.value=c.name;$('#g4id').value=c.id;g4h.innerHTML='✔ متصل به کافه‌ی ثبت‌شده: <b>'+esc(c.name)+'</b> ('+c.uid+')'};
-  g4.addEventListener('input',()=>{$('#g4id').value='';const c=cafeMatches(g4.value).find(c=>c.uid.toLowerCase()===normQ(g4.value));if(c)setC(c);else g4h.textContent='اگر کافه‌تان در وین‌شو ثبت شده، با تایپ اسم یا کد آن را از فهرست انتخاب کنید.'});
-  pickBox(g4,$('#g4s'),cafeMatches,c=>`${c.photo||c.img?`<img class="av" src="${cImg(c)}" alt="" style="width:30px;height:30px">`:''}<b>${esc(c.name)}</b> <span class="tiny mut">${esc(c.city||'')}</span><small>${c.uid}</small>`,setC);
+ const fh=$('#fh');if(fh){
   fh.onsubmit=e=>{e.preventDefault();const er=$('#gerr'),bad=t=>{er.textContent=t;er.hidden=false};
-  const name=$('#g1').value.trim().replace(/\s+/g,' '),ph=en($('#g2').value).replace(/\D/g,''),city=$('#g3').value.trim(),own=g5.checked,cafe=$('#g4').value.trim(),pw=$('#g6').value,pw2=$('#g7').value;
+  const name=$('#g1').value.trim().replace(/\s+/g,' '),ph=en($('#g2').value).replace(/\D/g,''),city=$('#g3').value.trim(),own=true,cafe='',pw=$('#g6').value,pw2=$('#g7').value;
   if(name.split(' ').length<2)return bad('نام و نام خانوادگی را کامل بنویسید.');
   if(!/^09\d{9}$/.test(ph))return bad('شماره تماس معتبر نیست. مثل ۰۹۱۲۳۴۵۶۷۸۹ وارد کنید.');
   if(S.hosts.some(x=>x.phone===ph))return bad('با این شماره قبلاً حساب گرداننده ساخته شده. از بخش ورود وارد شوید.');
   if(!city)return bad('اسم شهر را وارد کنید.');
-  if(!own&&!cafe)return bad('اسم کافه را وارد کنید، یا گزینه‌ی «شخصی» را بزنید.');
-  const cafeId=own?'':$('#g4id').value;
   if(pw.length<6)return bad('رمز عبور باید حداقل ۶ کاراکتر باشد.');
   if(pw!==pw2)return bad('رمز عبور و تکرار آن یکی نیستند.');
-  if(window.__WS){wsSignup({role:'h',name,phone:ph,city,personal:own,cafe,cafeId,password:pw},er);return}
+  if(window.__WS){wsSignup({role:'h',name,phone:ph,city,personal:true,password:pw},er);return}
   const h={id:'H'+Date.now(),uid:newHostId(),name,phone:ph,cafe:own?'گرداننده شخصی · '+name:cafe,personal:own,city,addr:'',bio:'',tel:'',img:'br3',photo:'',rating:0,subEnd:Date.now(),freeUsed:0,active:true,pw:hp(pw),joined:Date.now()};
-  const lc=cafeId&&cafeOf(cafeId);if(lc){h.cafeId=lc.id;h.cafe=lc.name}
   h.joined=h.joined||Date.now();S.hosts.push(h);save();toast('خوش آمدید! شناسه‌ی گرداننده‌ی شما: '+h.uid);enter({h})}};
  const fc=$('#fc');if(fc)fc.onsubmit=e=>{e.preventDefault();const er=$('#cerr'),bad=t=>{er.textContent=t;er.hidden=false};
   const owner=$('#c1').value.trim().replace(/\s+/g,' '),name=$('#c2').value.trim(),city=$('#c3').value.trim(),addr=$('#c4').value.trim(),ph=en($('#c5').value).replace(/\D/g,''),pw=$('#c6').value,pw2=$('#c7').value;
@@ -1066,13 +1058,33 @@ function vCafePanel(){const c=CF();if(!c)return needLogin();
  const gs=cafeGames(c).sort((a,b)=>b.date-a.date),pl=new Set([...gs.flatMap(g=>g.players.map(p=>p.pid)).filter(Boolean),...S.players.filter(p=>p.myCafe===c.id).map(p=>p.id)]).size,hs=S.hosts.filter(h=>h.cafeId===c.id);
  const past=[...new Set(gs.map(g=>g.hostId))].filter(id=>!hs.some(h=>h.id===id)).map(id=>S.hosts.find(h=>h.id===id)).filter(Boolean);
  const tile=(ic,v,t)=>`<div class="card pt"><span class="ki">${I(ic)}</span><b>${v}</b><span class="small">${t}</span></div>`;
- const hrow=(h,cur)=>{const n=gs.filter(g=>g.hostId===h.id).length;return `<div class="rtr"><a class="row plink" href="${hLink(h)}" style="flex-wrap:nowrap;gap:8px">${avatar(h,'r')}<span><b>${esc(h.name)}</b><span class="tiny mut" style="display:block" dir="ltr">${esc(h.uid||'')}</span></span></a><span class="small">${fa(n)} بازی در این کافه ${cur?'<span class="tag go">فعال</span>':'<span class="tag">قبلی</span>'}</span></div>`};
- return `${c.approved===false?`<div class="wrap" style="margin-top:14px"><div class="card" style="border-color:var(--gold)"><b style="color:var(--gold)">در انتظار تأیید مدیر سایت</b><p class="small mut" style="margin:4px 0 0">کافه‌ی شما ثبت شد. بعد از تأیید مدیر، کافه در فهرست کافه‌ها نمایش داده می‌شود و گرداننده‌ها و بازیکنان می‌توانند به آن وصل شوند.</p></div></div>`:''}<div class="wrap band"><div class="card cafeh"><img class="cimg" src="${cImg(c)}" alt=""><div><h1 style="margin:0">${esc(c.name)}</h1><p class="small mut" style="margin:4px 0">${esc(c.city)} · ${esc(c.addr||'')}</p><p class="small" style="margin:4px 0">صاحب کافه: <b>${esc(c.owner)}</b></p><p style="margin:8px 0 0">شناسه‌ی کافه: <bdi class="pid" id="cid">${c.uid}</bdi> <button class="btn s" id="ccp">کپی</button></p><p class="tiny mut" style="margin:6px 0 0">این شناسه را به گرداننده‌های کافه بدهید تا در تنظیمات خودشان وارد کنند.</p><label class="btn o s" style="margin-top:10px">تغییر عکس کافه<input type="file" accept="image/*" id="cph" hidden></label></div></div>
+ const hrow=(h,cur)=>{const n=gs.filter(g=>g.hostId===h.id).length;return `<div class="rtr"><a class="row plink" href="${hLink(h)}" style="flex-wrap:nowrap;gap:8px">${avatar(h,'r')}<span><b>${esc(h.name)}</b><span class="tiny mut" style="display:block" dir="ltr">${esc(h.uid||'')}</span></span></a><span class="small">${fa(n)} بازی در این کافه ${cur?`<span class="tag go">فعال</span> <button class="btn s" data-crm="${h.id}">حذف از کافه</button>`:'<span class="tag">قبلی</span>'}</span></div>`};
+ const reqs=cafeReqs().filter(r=>r.cafeId===c.id&&r.status==='pending').map(r=>({r,h:S.hosts.find(x=>x.id===r.hostId)})).filter(x=>x.h);
+ return `${c.approved===false?`<div class="wrap" style="margin-top:14px"><div class="card" style="border-color:var(--gold)"><b style="color:var(--gold)">در انتظار تأیید مدیر سایت</b><p class="small mut" style="margin:4px 0 0">کافه‌ی شما ثبت شد. بعد از تأیید مدیر، کافه در فهرست کافه‌ها نمایش داده می‌شود و گرداننده‌ها و بازیکنان می‌توانند به آن وصل شوند.</p></div></div>`:''}<div class="wrap band"><div class="card cafeh"><img class="cimg" src="${cImg(c)}" alt=""><div><h1 style="margin:0">${esc(c.name)}</h1><p class="small mut" style="margin:4px 0">${esc(c.city)} · ${esc(c.addr||'')}</p><p class="small" style="margin:4px 0">صاحب کافه: <b>${esc(c.owner)}</b></p><p style="margin:8px 0 0">شناسه‌ی کافه: <bdi class="pid" id="cid">${c.uid}</bdi> <button class="btn s" id="ccp">کپی</button></p><p class="tiny mut" style="margin:6px 0 0">گرداننده‌ها با این شناسه یا اسم کافه از تنظیمات خودشان درخواست عضویت می‌فرستند و شما تأیید می‌کنید.</p><label class="btn o s" style="margin-top:10px">تغییر عکس کافه<input type="file" accept="image/*" id="cph" hidden></label></div></div>
  <div class="ptiles">${tile('pad',fa(gs.length),'بازی ثبت‌شده برای کافه')}${tile('users',fa(pl),'بازیکنان')}${tile('star',fa(c.likes||0),'امتیاز بازیکنان')}${tile('crown',fa(hs.length),'گرداننده‌ی فعال')}</div>
+ ${reqs.length?`<div class="card" style="border-color:var(--gold)"><h3>درخواست‌های عضویت گرداننده‌ها (${fa(reqs.length)})</h3>${reqs.map(({r,h})=>`<div class="rtr"><a class="row plink" href="${hLink(h)}" style="flex-wrap:nowrap;gap:8px">${avatar(h,'r')}<span><b>${esc(h.name)}</b><span class="tiny mut" style="display:block" dir="ltr">${esc(h.uid||'')} · ${esc(h.city||'')}</span></span></a><span class="row" style="gap:6px"><button class="btn p s" data-cra="${r.id}">تأیید</button><button class="btn s" data-crd="${r.id}">رد</button></span></div>`).join('')}</div>`:''}
+ <div class="card"><h3>افزودن گرداننده به کافه</h3><form id="cah" class="row" style="align-items:flex-start"><div class="pkw" style="flex:1;min-width:200px;max-width:340px"><input id="cahq" placeholder="اسم یا شناسه گرداننده (مثل Wing123456)" autocomplete="off" aria-label="اسم یا شناسه گرداننده"><div class="pkl" id="cahs" hidden></div></div><button class="btn p">افزودن</button></form><p class="tiny mut" style="margin:6px 0 0">گرداننده بلافاصله به کافه‌ی شما متصل می‌شود و بازی‌هایی که از این به بعد ثبت می‌کند برای کافه حساب می‌شود.</p></div>
  <div class="two"><div class="card"><h3>گرداننده‌های کافه</h3>${hs.map(h=>hrow(h,1)).join('')||'<p class="mut">هنوز گرداننده‌ای به این کافه متصل نشده.</p>'}${past.map(h=>hrow(h,0)).join('')}<p class="tiny mut">اگر گرداننده‌ای کافه‌اش را عوض کند، بازی‌ها و امتیازهایی که برای این کافه ثبت کرده همین‌جا می‌ماند.</p></div>
  <div class="card"><h3>اطلاعات کافه</h3><form id="cpf" class="grid"><label>اسم کافه<input id="k1" value="${esc(c.name)}"></label><label>شهر<input id="k2" value="${esc(c.city)}"></label><label>آدرس<input id="k3" value="${esc(c.addr||'')}"></label><button class="btn p">ذخیره</button></form></div></div>
  <div class="card"><h3>آخرین بازی‌های کافه</h3>${gs.length?`<div class="scroll"><table class="stack"><thead><tr><th>تاریخ</th><th>سناریو</th><th>گرداننده</th><th class="n">نفرات</th></tr></thead><tbody>${gs.slice(0,15).map(g=>{const h=S.hosts.find(x=>x.id===g.hostId)||{};return `<tr><td data-l="تاریخ">${jd(g.date)}</td><td data-l="سناریو">${esc(scOf(g.scen).name)}</td><td data-l="گرداننده">${esc(h.name||'')}</td><td class="n" data-l="نفرات">${fa(g.players.length)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">هنوز بازی‌ای برای این کافه ثبت نشده.</p>'}</div></div>`}
 function bindCafePanel(){const c=CF();if(!c)return;
+ const note=(to,text)=>S.notif.push({to,date:Date.now(),text});
+ $$('[data-cra],[data-crd]').forEach(b=>b.onclick=()=>{const ok=!!b.dataset.cra,r=cafeReqs().find(x=>x.id===(b.dataset.cra||b.dataset.crd));if(!r||r.status!=='pending')return;const h=S.hosts.find(x=>x.id===r.hostId);
+  if(ok&&c.approved===false){toast('کافه هنوز توسط مدیر سایت تأیید نشده است');return}
+  r.status=ok?'accepted':'declined';r.answered=Date.now();
+  if(ok&&h){linkHostCafe(h,c);cafeReqs().forEach(x=>{if(x!==r&&x.hostId===h.id&&x.status==='pending'){x.status='cancelled';x.answered=Date.now()}})}
+  if(h)note(h.id,ok?'درخواست عضویت شما در '+c.name+' تأیید شد. بازی‌های بعدی برای این کافه هم ثبت می‌شود.':'درخواست عضویت شما در '+c.name+' رد شد.');
+  save();toast(ok?'گرداننده به کافه اضافه شد':'درخواست رد شد');render()});
+ $$('[data-crm]').forEach(b=>b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='دوباره بزنید';return}const h=S.hosts.find(x=>x.id===b.dataset.crm);if(!h||h.cafeId!==c.id)return;unlinkHost(h);note(h.id,'اتصال شما به '+c.name+' توسط صاحب کافه برداشته شد.');save();toast('گرداننده از کافه حذف شد');render()});
+ const cah=$('#cah');if(cah){let pick=null;const inp=$('#cahq');inp.addEventListener('input',()=>{pick=null});
+  pickBox(inp,$('#cahs'),hostMatches,h=>`${avatar(h,'r')}<b>${esc(h.name)}</b> <span class="tiny mut">${esc(h.city||'')}</span><small>${esc(h.uid||'')}</small>`,h=>{pick=h;inp.value=h.name});
+  cah.onsubmit=e=>{e.preventDefault();const q=normQ(en(inp.value));let h=pick;if(!h){const L=hostMatches(q);h=L.find(x=>(x.uid||'').toLowerCase()===q)||(L.length===1?L[0]:null)}
+   if(!h){toast(q?'گرداننده را از فهرست انتخاب کنید':'اسم یا شناسه‌ی گرداننده را وارد کنید');return}
+   if(c.approved===false){toast('کافه هنوز توسط مدیر سایت تأیید نشده است');return}
+   if(h.cafeId===c.id){toast('این گرداننده الان هم در کافه‌ی شماست');return}
+   const pr=cafeReqs().find(x=>x.hostId===h.id&&x.status==='pending'&&x.cafeId===c.id);
+   if(pr){pr.status='accepted';pr.answered=Date.now()}else cafeReqs().push({id:'CR'+Date.now()+Math.floor(Math.random()*1000),hostId:h.id,cafeId:c.id,from:'cafe',status:'accepted',date:Date.now(),answered:Date.now()});
+   linkHostCafe(h,c);note(h.id,'شما توسط صاحب کافه به '+c.name+' اضافه شدید. بازی‌های بعدی برای این کافه هم ثبت می‌شود.');save();toast(h.name+' به کافه اضافه شد');render()}}
  const cp=$('#ccp');if(cp)cp.onclick=()=>navigator.clipboard?.writeText(c.uid).then(()=>toast('کپی شد'),()=>toast(c.uid));
  $('#cph').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;e.target.value='';try{c.photo=await shrink(fl,1.5,600);save();toast('عکس کافه ذخیره شد');render()}catch(x){if(x!=='cancel')toast('خواندن عکس ممکن نشد')}};
  $('#cpf').onsubmit=e=>{e.preventDefault();const n=$('#k1').value.trim();if(!n){toast('اسم کافه را وارد کنید');return}const old=c.name;c.name=n;c.city=$('#k2').value.trim();c.addr=$('#k3').value.trim();S.hosts.forEach(h=>{if(h.cafeId===c.id){h.cafe=n;h.city=c.city}});S.session.name=n;save();toast('ذخیره شد');render()}}
@@ -1104,7 +1116,7 @@ function inviteCards(p){const L=myInvites(p.id);if(!L.length)return '';return L.
 function bindInvites(){$$('[data-inv]').forEach(b=>b.onclick=()=>{const v=(S.invites||[]).find(x=>x.id===b.dataset.inv);if(!v)return;const yes=b.dataset.ans==='1';v.status=yes?'accepted':'declined';v.answered=Date.now();
  if(yes){const p=pOf(v.pid),h=S.hosts.find(x=>x.id===v.hostId);p.memberOf=[...new Set([...(p.memberOf||[]),v.cafe])];if(h){h.roster=[...new Set([...(h.roster||[]),v.pid])];S.notif.push({to:h.id,date:Date.now(),text:`${p.name} عضو بازیکنان ${v.cafe} شد.`})}}
  save();toast(yes?'به بازیکنان '+v.cafe+' اضافه شدید':'دعوت رد شد');render()})}
-function addInvites(h,pl){S.invites=S.invites||[];const cafe=h.cafe;
+function addInvites(h,pl){S.invites=S.invites||[];S.cafeReq=S.cafeReq||[];const cafe=h.cafe;
  pl.filter(p=>p.pid).forEach(x=>{const p=pOf(x.pid);if(!p)return;if((p.memberOf||[]).includes(cafe)||S.invites.some(v=>v.pid===x.pid&&v.cafe===cafe))return;
   S.invites.push({id:'I'+Date.now()+Math.random().toString(36).slice(2,6),pid:x.pid,cafe,hostId:h.id,date:Date.now(),status:'pending'});
   S.notif.push({to:x.pid,date:Date.now(),text:`${cafe} شما را به بازی اضافه کرد. در پروفایل خود می‌توانید عضو بازیکنان این کافه شوید.`})})}
@@ -1429,16 +1441,32 @@ function bindSub(){
   S.subReq.push({id:'R'+Date.now(),hostId:h.id,plan:SUBW.plan,amount:planPrice(m,d),ref,card4:c4,paidAt:$('#sp3').value.trim().slice(0,60),receipt:SUBW.receipt||'',date:Date.now(),status:'pending'});
   SUBW={step:1,plan:0,receipt:''};save();toast('پرداخت ثبت شد. اشتراک '+t+' بعد از تأیید مدیر فعال می‌شود.');render()};
 }
+const linkHostCafe=(h,c)=>{h.cafeId=c.id;h.cafe=c.name;h.city=c.city||h.city;h.personal=false};
+const unlinkHost=h=>{h.cafeId=null;h.personal=true;h.cafe='گرداننده شخصی · '+h.name};
+const cafeReqs=()=>S.cafeReq||(S.cafeReq=[]);
 function vHostSettings(){
  if(me()?.type!=='host')return needLogin();const h=H();
  return hostShell('host-settings',`<div class="card"><h2>تنظیمات حساب</h2><form id="hsf" class="grid"><div class="row">${avatar(h)}<label class="btn o s">تغییر عکس<input type="file" accept="image/*" id="hph" hidden></label></div><label>نام<input id="h1" value="${esc(h.name)}" required></label><label>شماره موبایل (ورود)<input value="${fa(h.phone)}" disabled></label><button class="btn p">ذخیره</button></form><p class="small mut">شناسه‌ی اختصاصی شما: <b style="color:var(--ink)" dir="ltr">${h.uid||'—'}</b></p></div>
- <div class="card"><h2>کافه‌ی محل فعالیت</h2>${(()=>{const c=h.cafeId&&cafeOf(h.cafeId);return c?`<div class="row" style="gap:12px;flex-wrap:nowrap"><img src="${cImg(c)}" alt="" style="width:90px;height:60px;object-fit:cover;border-radius:10px"><div><b>${esc(c.name)}</b><div class="tiny mut">${esc(c.city)} · <bdi>${c.uid}</bdi></div></div></div><p class="small mut">بازی‌ها و امتیازهایی که از این به بعد ثبت می‌کنید برای این کافه هم ثبت می‌شود.</p>`:'<p class="small mut">هنوز به کافه‌ای متصل نیستید. شناسه‌ی کافه (مثل Winc123456) را از صاحب کافه بگیرید.</p>'})()}
- <form id="hcf" class="row" style="margin-top:8px"><input id="hcid" placeholder="شناسه کافه، مثلاً Winc123456" dir="ltr" style="max-width:260px" aria-label="شناسه کافه"><button class="btn p">${h.cafeId?'تغییر کافه':'اتصال به کافه'}</button>${h.cafeId?'<button type="button" class="btn s" id="hcu">قطع اتصال</button>':''}</form>
+ <div class="card"><h2>کافه‌ی محل فعالیت</h2>${(()=>{const c=h.cafeId&&cafeOf(h.cafeId);return c?`<div class="row" style="gap:12px;flex-wrap:nowrap"><img src="${cImg(c)}" alt="" style="width:90px;height:60px;object-fit:cover;border-radius:10px"><div><b>${esc(c.name)}</b><div class="tiny mut">${esc(c.city)} · <bdi>${c.uid}</bdi></div></div></div><p class="small mut">بازی‌ها و امتیازهایی که از این به بعد ثبت می‌کنید برای این کافه هم ثبت می‌شود.</p>`:'<p class="small mut">هنوز به کافه‌ای متصل نیستید.</p>'})()}
+ ${(()=>{const pr=cafeReqs().find(r=>r.hostId===h.id&&r.status==='pending'),pc=pr&&cafeOf(pr.cafeId);
+ const dr=cafeReqs().filter(r=>r.hostId===h.id&&r.status==='declined'&&Date.now()-(r.answered||0)<7*DAY).pop(),dc=dr&&cafeOf(dr.cafeId);
+ if(pr)return `<div class="card" style="border-color:var(--gold);margin-top:10px;padding:12px"><b style="color:var(--gold)">در انتظار تأیید کافه</b><p class="small mut" style="margin:4px 0 8px">درخواست عضویت شما در <b>${esc(pc?.name||'')}</b> فرستاده شد. بعد از تأیید صاحب کافه، به کافه متصل می‌شوید.</p><button type="button" class="btn s" id="hcr">لغو درخواست</button></div>`;
+ return `${dr&&dc?`<p class="small" style="color:var(--red);margin:10px 0 0">درخواست عضویت شما در ${esc(dc.name)} رد شد.</p>`:''}<form id="hcf" class="row" style="margin-top:8px;align-items:flex-start"><div class="pkw" style="flex:1;min-width:200px;max-width:320px"><input id="hcid" placeholder="اسم یا شناسه کافه (مثل Winc123456)" autocomplete="off" aria-label="اسم یا شناسه کافه"><div class="pkl" id="hcids" hidden></div></div><button class="btn p">ارسال درخواست عضویت</button></form>`})()}
+ ${h.cafeId?'<button type="button" class="btn s" id="hcu" style="margin-top:8px">قطع اتصال از کافه</button>':''}
+ <p class="tiny mut">با تایپ اسم یا شناسه، کافه را از فهرست انتخاب کنید. درخواست برای صاحب کافه فرستاده می‌شود و بعد از تأیید او متصل می‌شوید.</p>
  <p class="tiny mut">اگر کافه‌تان را عوض کنید، بازی‌ها و امتیازهای قبلی برای کافه‌ی قبلی می‌ماند و به کافه‌ی جدید منتقل نمی‌شود.</p></div>`);
 }
 function bindHostSettings(){const f=$('#hsf');if(!f)return;const h=H();
- $('#hcf').onsubmit=e=>{e.preventDefault();const c=cafeOf(en($('#hcid').value).trim());if(!c||!/^winc/i.test(en($('#hcid').value).trim())){toast('کافه‌ای با این شناسه پیدا نشد');return}if(!okCafe(c)){toast('این کافه هنوز توسط مدیر سایت تأیید نشده است');return}if(h.cafeId===c.id){toast('الان هم به همین کافه متصل هستید');return}h.cafeId=c.id;h.cafe=c.name;h.city=c.city||h.city;h.personal=false;save();toast('به '+c.name+' متصل شدید');render()};
- const hu=$('#hcu');if(hu)hu.onclick=()=>{h.cafeId=null;h.personal=true;h.cafe='گرداننده شخصی · '+h.name;save();toast('اتصال به کافه قطع شد');render()};
+ const hcf=$('#hcf');if(hcf){let pick=null;const inp=$('#hcid');
+  inp.addEventListener('input',()=>{pick=null});
+  pickBox(inp,$('#hcids'),cafeMatches,c=>`${c.photo||c.img?`<img class="av" src="${cImg(c)}" alt="" style="width:30px;height:30px">`:''}<b>${esc(c.name)}</b> <span class="tiny mut">${esc(c.city||'')}</span><small>${c.uid}</small>`,c=>{pick=c;inp.value=c.name});
+  hcf.onsubmit=e=>{e.preventDefault();const q=normQ(en(inp.value));let c=pick;if(!c){const L=cafeMatches(q);c=L.find(x=>(x.uid||'').toLowerCase()===q)||L.find(x=>(x.name||'').toLowerCase()===q)||(L.length===1?L[0]:null)}
+   if(!c){toast(q?'کافه را از فهرست انتخاب کنید':'اسم یا شناسه‌ی کافه را وارد کنید');return}
+   if(h.cafeId===c.id){toast('الان هم به همین کافه متصل هستید');return}
+   if(cafeReqs().some(r=>r.hostId===h.id&&r.status==='pending')){toast('یک درخواست در انتظار دارید');return}
+   cafeReqs().push({id:'CR'+Date.now()+Math.floor(Math.random()*1000),hostId:h.id,cafeId:c.id,from:'host',status:'pending',date:Date.now()});save();toast('درخواست برای '+c.name+' فرستاده شد');render()}}
+ const hcr=$('#hcr');if(hcr)hcr.onclick=()=>{S.cafeReq=cafeReqs().filter(r=>!(r.hostId===h.id&&r.status==='pending'));save();toast('درخواست لغو شد');render()};
+ const hu=$('#hcu');if(hu)hu.onclick=()=>{if(hu.dataset.c!=='1'){hu.dataset.c='1';hu.textContent='برای قطع اتصال دوباره بزنید';return}cafeReqs().push({id:'CR'+Date.now()+Math.floor(Math.random()*1000),hostId:h.id,cafeId:h.cafeId,from:'host',status:'left',date:Date.now()});unlinkHost(h);save();toast('اتصال به کافه قطع شد');render()};
  $('#hph').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;e.target.value='';try{h.photo=await shrink(fl);save();render();toast('عکس پروفایل ذخیره شد')}catch(x){if(x!=='cancel')toast('خواندن عکس ممکن نشد')}};
  f.onsubmit=e=>{e.preventDefault();h.name=$('#h1').value.trim();S.session.name=h.name;save();toast('ذخیره شد');render()}}
 const vSupport=()=>me()?.type!=='host'?needLogin():hostShell('host-support',`<div class="card"><h2>پشتیبانی وین‌شو</h2><p class="mut">برای مشکل در پنل، اشتراک یا پیشنهاد سناریوی جدید با پشتیبانی تماس بگیرید.</p><p>تلفن: <span dir="ltr">${fa(esc(S.settings.phone))}</span></p><p>تلگرام: <span dir="ltr">@${esc(S.settings.tg)}</span></p></div>`);

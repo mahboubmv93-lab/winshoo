@@ -259,21 +259,12 @@ async function api(req, res, url) {
       rec = { id: uniqueId('Win', 10, allIds), name, phone: ph, city, email: em, pw: hashPw(pw), consent: !!body.consent, joined: Date.now(), photo: '', bio: '' };
       S.players.push(rec);
     } else if (r === 'h') {
-      const name = clean(body.name, 60), own = !!body.personal;
-      let cafe = clean(body.cafe, 60);
-      const okCafe = c => c && !c.banned && c.approved !== false;
-      const cq = String(body.cafeId || '').trim();
-      let link = cq && S.cafes.find(c => c.id === cq);
-      if (!link && /^winc\d{6}$/i.test(cafe)) link = S.cafes.find(c => (c.uid || '').toLowerCase() === cafe.toLowerCase());
-      if (link && !okCafe(link)) return bad('این کافه هنوز توسط مدیر سایت تأیید نشده است. اسم کافه را بنویسید یا بعداً از تنظیمات وصل شوید.');
-      if (!link && /^winc\d{6}$/i.test(cafe)) return bad('کافه‌ای با این کد پیدا نشد.');
-      if (link) cafe = link.name;
+      const name = clean(body.name, 60);
       if (name.split(' ').length < 2) return bad('نام و نام خانوادگی را کامل بنویسید.');
       if (S.hosts.some(x => x.phone === ph)) return bad('با این شماره قبلاً حساب گرداننده ساخته شده. از بخش ورود وارد شوید.');
-      if (!own && !cafe) return bad('اسم کافه را وارد کنید، یا گزینه‌ی «شخصی» را بزنید.');
       type = 'host';
-      rec = { id: 'H' + Date.now() + crypto.randomInt(100, 999), uid: uniqueId('Wing', 6, allIds), name, phone: ph, cafe: own ? 'گرداننده شخصی · ' + name : cafe, personal: own, city, addr: '', bio: '', tel: '', img: 'br3', photo: '', rating: 0, likes: 0, subEnd: Date.now(), freeUsed: 0, active: true, pw: hashPw(pw), joined: Date.now() };
-      if (link && !own) rec.cafeId = link.id;
+      // joining a cafe is a request from host settings that the cafe approves
+      rec = { id: 'H' + Date.now() + crypto.randomInt(100, 999), uid: uniqueId('Wing', 6, allIds), name, phone: ph, cafe: 'گرداننده شخصی · ' + name, personal: true, city, addr: '', bio: '', tel: '', img: 'br3', photo: '', rating: 0, likes: 0, subEnd: Date.now(), freeUsed: 0, active: true, pw: hashPw(pw), joined: Date.now() };
       S.hosts.push(rec);
     } else if (r === 'c') {
       const owner = clean(body.owner, 60), name = clean(body.name, 60), addr = clean(body.addr, 200);

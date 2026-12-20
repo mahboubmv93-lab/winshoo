@@ -31,7 +31,7 @@ with sync_playwright() as p:
     chk(pay.get('card') == '6037991122334455' and pay.get('name') == 'محبوب تست', 'admin saved card number and name')
     # ---- new host: free games ----
     hp = ctx(); hp.goto(U + '#signup'); w(hp, 900); hp.click('[data-role=h]')
-    hp.fill('#g1', 'گرداننده خرید'); hp.fill('#g2', ph(12, 7)); hp.fill('#g3', 'تهران'); hp.fill('#g4', 'شخصی'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
+    hp.fill('#g1', 'گرداننده خرید'); hp.fill('#g2', ph(12, 7)); hp.fill('#g3', 'تهران'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
     hp.click('#fh button:not(.pkit)'); w(hp, 1500)
     t = hp.inner_text('#app'); chk('۳ بازی رایگان' in t and 'منقضی' not in t, 'new host sees 3 free games, not expired')
     hid = st(hp)['session']['id']
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     chk('در انتظار' in hp.inner_text('#app'), 'host sees pending notice')
     # forged amount from a second host
     h2 = ctx(); h2.goto(U + '#signup'); w(h2, 900); h2.click('[data-role=h]')
-    h2.fill('#g1', 'گرداننده جعلی'); h2.fill('#g2', ph(12, 8)); h2.fill('#g3', 'تهران'); h2.fill('#g4', 'شخصی'); h2.fill('#g6', 'pass1234'); h2.fill('#g7', 'pass1234')
+    h2.fill('#g1', 'گرداننده جعلی'); h2.fill('#g2', ph(12, 8)); h2.fill('#g3', 'تهران'); h2.fill('#g6', 'pass1234'); h2.fill('#g7', 'pass1234')
     h2.click('#fh button:not(.pkit)'); w(h2, 1500); h2id = st(h2)['session']['id']
     h2.evaluate("([id])=>fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ops:[{c:'subReq',k:'Rf'+id,v:{id:'Rf'+id,hostId:id,plan:2,amount:1000,ref:'1111',status:'ok'}}]})})", [h2id]); w(h2, 500)
     fr = [r for r in st(ad)['state']['subReq'] if r['hostId'] == h2id]

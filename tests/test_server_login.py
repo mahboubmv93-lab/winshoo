@@ -44,7 +44,7 @@ with sync_playwright() as p:
     ok(True,f'{W} unknown phone toast={toast()}')
     # host signup & login via role switch
     pg.goto(U+'#signup');pg.wait_for_timeout(600);pg.click('[data-role="h"]');pg.wait_for_timeout(400)
-    pg.fill('#g1','علی رضایی');pg.fill('#g2',ph['h']);pg.fill('#g3','اهواز');pg.check('#g5');pg.fill('#g6','pass123');pg.fill('#g7','pass123')
+    pg.fill('#g1','علی رضایی');pg.fill('#g2',ph['h']);pg.fill('#g3','اهواز');pg.fill('#g6','pass123');pg.fill('#g7','pass123')
     pg.click('#fh button.btn.p');pg.wait_for_timeout(1500)
     ok(pg.evaluate('location.hash')=='#host',f'{W} host signup -> {pg.evaluate("location.hash")}')
     (pg.click('#lo') if pg.locator('#lo').count() else None);pg.wait_for_timeout(1000)

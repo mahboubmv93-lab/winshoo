@@ -4,7 +4,7 @@
  * The browser sends changes as small operations {c: collection, k: key, v: new value or null};
  * every operation is checked here against the server's own copy before it is kept.
  */
-const ARR = ['players', 'hosts', 'cafes', 'games', 'subReq', 'rates', 'reports', 'invites', 'awards', 'notif', 'sms', 'scen'];
+const ARR = ['players', 'hosts', 'cafes', 'games', 'subReq', 'rates', 'reports', 'invites', 'awards', 'notif', 'sms', 'scen', 'cafeReq'];
 const ACCOUNTS = { player: 'players', host: 'hosts', cafe: 'cafes' };
 const PRIVATE = ['pw', 'phone', 'email', 'consent'];        // never shown to other users
 const PROTECTED = {                                          // only the admin may change these
@@ -49,6 +49,7 @@ function sanitize(S, who) {
     out.subReq = S.subReq.filter(r => r.hostId === me);
     out.rates = S.rates.filter(r => r.pid === me || r.hostId === me);
     out.invites = S.invites.filter(v => v.pid === me || v.hostId === me);
+    out.cafeReq = S.cafeReq.filter(r => r.hostId === me || r.cafeId === me);
     out.sms = [];
   }
   out.live = {};
@@ -79,6 +80,11 @@ function changedKeys(a, b) {
   const ks = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
   return [...ks].filter(k => !eq((a || {})[k], (b || {})[k]));
 }
+// a host joins a cafe only after the cafe approves (or the cafe adds the host itself)
+function linkCafe(S, h, cf) {
+  h.cafeId = cf.id; h.cafe = cf.name; h.city = cf.city || h.city; h.personal = false;
+  for (const r of S.cafeReq) if (r.hostId === h.id && r.status === 'pending' && r.cafeId !== cf.id) { r.status = 'cancelled'; r.answered = Date.now(); }
+}
 function keepPrivate(old, v) { if (old) for (const f of PRIVATE) if (v[f] === undefined && old[f] !== undefined) v[f] = old[f]; return v; }
 
 /**
@@ -101,8 +107,10 @@ function apply(S, who, ops, tools) {
     const g = S.games.find(x => x.id === r.gameId); if (g && g.cafeId) likeCafe.set(g.cafeId, (likeCafe.get(g.cafeId) || 0) + 1);
   }
 
-  // games first, so a game is checked against the live game that the same batch closes
-  const order = ops.filter(o => o && typeof o === 'object').sort((a, b) => (a.c === 'games' ? 0 : 1) - (b.c === 'games' ? 0 : 1));
+  // games first, so a game is checked against the live game that the same batch closes;
+  // cafe requests before accounts, so an approval in this batch lets the cafe update the host
+  const rank = o => (o.c === 'games' ? 0 : o.c === 'cafeReq' ? 1 : 2);
+  const order = ops.filter(o => o && typeof o === 'object').sort((a, b) => rank(a) - rank(b));
   for (const op of order) {
     const c = op.c, k = op.k == null ? null : String(op.k), v = op.v === undefined ? null : op.v;
     if (v !== null && (typeof v !== 'object' && c !== 'masterNo')) { no(op, 'bad value'); continue; }
@@ -157,7 +165,9 @@ function apply(S, who, ops, tools) {
         y.pw = old.pw;
         for (const f of PROTECTED[c]) { if (old[f] === undefined) delete y[f]; else y[f] = old[f]; }
         if (c === 'hosts') {
-          if (y.cafeId && y.cafeId !== old.cafeId && !S.cafes.some(x => x.id === y.cafeId && okCafe(x))) y.cafeId = old.cafeId || null;
+          // joining or leaving a cafe only goes through cafeReq, so an out-of-date page can't undo it
+          y.cafeId = old.cafeId || null; y.personal = old.personal;
+          if (old.cafeId) y.cafe = old.cafe;
         }
         if (c === 'players') {
           // a player may follow up to 4 hosts and belong to 1 cafe
@@ -173,6 +183,17 @@ function apply(S, who, ops, tools) {
       }
       // someone else's account: only the effects of answering a rating or a cafe invite
       const diff = changedKeys(old, keepPrivate(old, clone(v)));
+      if (who.type === 'cafe' && c === 'hosts') {
+        const cf = account(S, 'cafe', me);
+        const fieldsOk = diff.every(f => ['cafeId', 'cafe', 'personal', 'city'].includes(f));
+        const join = v.cafeId === me && S.cafeReq.some(r => r.hostId === k && r.cafeId === me && r.status === 'accepted');
+        const leave = old.cafeId === me && !v.cafeId;
+        if (!cf || !fieldsOk || !(join || leave)) { no(op, 'not your account'); continue; }
+        const y = clone(old);
+        if (leave) { y.cafeId = null; y.personal = true; y.cafe = 'گرداننده شخصی · ' + old.name; }
+        else { y.cafeId = me; y.cafe = cf.name; y.personal = false; y.city = cf.city || old.city; }
+        put(y); continue;
+      }
       const okKeys = c === 'hosts' ? ['likes', 'roster'] : c === 'cafes' ? ['likes'] : [];
       if (who.type !== 'player' || diff.some(f => !okKeys.includes(f))) { no(op, 'not your account'); continue; }
       const y = clone(old);
@@ -218,6 +239,34 @@ function apply(S, who, ops, tools) {
         if (!old && v && who.type === 'host' && v.hostId === me) { put({ ...clone(v), status: 'pending' }); continue; }
         if (old && v && old.pid === me && old.status === 'pending' && changedKeys(old, v).every(f => f === 'status') && ['yes', 'no'].includes(v.status)) { put({ ...old, status: v.status }); continue; }
         no(op, 'rating'); continue;
+      }
+      case 'cafeReq': {
+        if (!old && v && who.type === 'host' && v.hostId === me && v.from === 'host' && v.status !== 'left') {
+          const cf = S.cafes.find(x => x.id === v.cafeId), h = account(S, 'host', me);
+          if (!okCafe(cf) || !h || h.cafeId === cf.id) { no(op, 'cafe'); continue; }
+          if (S.cafeReq.some(r => r.hostId === me && r.status === 'pending')) { no(op, 'pending exists'); continue; }
+          put({ id: v.id, hostId: me, cafeId: cf.id, from: 'host', status: 'pending', date: Date.now() }); continue;
+        }
+        if (!old && v && who.type === 'cafe' && v.cafeId === me && v.from === 'cafe') {
+          const h = account(S, 'host', String(v.hostId || '')), cf = account(S, 'cafe', me);
+          if (!h || h.banned || h.cafeId === me || !okCafe(cf)) { no(op, 'host'); continue; }
+          put({ id: v.id, hostId: h.id, cafeId: me, from: 'cafe', status: 'accepted', date: Date.now(), answered: Date.now() }); linkCafe(S, h, cf); continue;
+        }
+        if (old && v && who.type === 'cafe' && old.cafeId === me && old.status === 'pending' && ['accepted', 'declined'].includes(v.status) && changedKeys(old, v).every(f => ['status', 'answered'].includes(f))) {
+          const h = account(S, 'host', old.hostId), cf = account(S, 'cafe', me);
+          if (v.status === 'accepted' && !(h && okCafe(cf))) { no(op, 'host'); continue; }
+          put({ ...old, status: v.status, answered: Date.now() });
+          if (v.status === 'accepted') linkCafe(S, h, cf);
+          continue;
+        }
+        if (old && !v && who.type === 'host' && old.hostId === me && old.status === 'pending') { del(); continue; }
+        if (!old && v && who.type === 'host' && v.hostId === me && v.status === 'left') {
+          const h = account(S, 'host', me);
+          if (!h || !h.cafeId) { no(op, 'no cafe'); continue; }
+          put({ id: v.id, hostId: me, cafeId: h.cafeId, from: 'host', status: 'left', date: Date.now() });
+          h.cafeId = null; h.personal = true; h.cafe = 'گرداننده شخصی · ' + h.name; continue;
+        }
+        no(op, 'cafe request'); continue;
       }
       case 'reports': {
         if (!old && v && who.type === 'player' && v.pid === me) { put({ ...clone(v), status: 'open', date: Date.now() }); continue; }

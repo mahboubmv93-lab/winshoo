@@ -21,7 +21,7 @@ with sync_playwright() as p:
     # host to show in strip
     hp = ctx(); hp.goto(U + '#signup'); w(hp, 900); hp.click('[data-role=h]'); w(hp, 200)
     hp.fill('#g1', 'رضا امتیازدار'); hp.fill('#g2', f'0912{R}{random.randint(100,999)}'); hp.fill('#g3', 'تهران'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
-    hp.fill('#g4', 'شخصی'); hp.click('#fh button:not(.pkit)'); w(hp, 1300)
+    hp.click('#fh button:not(.pkit)'); w(hp, 1300)
     hid = st(hp)['session']['id']
     a = ctx(); a.goto(U + '#admin'); w(a, 900); a.fill('#apw', 'TestAdmin-123'); a.click('#adf button'); w(a, 1500)
     chk(st(a)['session']['type'] == 'admin', 'admin logged in')
