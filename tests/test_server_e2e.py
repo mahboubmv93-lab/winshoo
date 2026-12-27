@@ -149,11 +149,11 @@ with sync_playwright() as p:
     pg0.evaluate(f"(()=>{{const B=window.__WSB,S=B.S;const h=S.hosts.find(x=>x.id==='{hid}');h.likes=(h.likes||0)+5;B.save()}})()"); wait(pg0, 1500)
     hst = api_state(hp); chk(next(x for x in hst['state']['hosts'] if x['id'] == hid).get('likes') == 1, 'extra likes rejected')
 
-    # cafe invite: answer yes -> roster
+    # cafe invite: answer yes -> player joins the host's cafe
     n_inv = pg0.locator('[data-inv][data-ans="1"]').count()
     if n_inv:
         pg0.locator('[data-inv][data-ans="1"]').first.click(); wait(pg0, 1500)
-        hst = api_state(hp); chk(p0 in (next(x for x in hst['state']['hosts'] if x['id'] == hid).get('roster') or []), 'invite accepted adds player to host roster')
+        hst = api_state(hp); chk(next(x for x in hst['state']['players'] if x['id'] == p0).get('myCafe') == cafe['id'], 'invite accepted: player joined the cafe')
     else: chk(False, 'invite card shown')
 
     # ---------- admin ----------

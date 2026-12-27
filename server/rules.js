@@ -62,9 +62,11 @@ function sanitize(S, who) {
 }
 
 /* ---------- helpers for checks ---------- */
+const FREE_AFTER_MS = 30 * 60e3;                            // players are free 30 minutes after a game starts
 function busyElsewhere(S, pid, hostId) {
   for (const [hid, g] of Object.entries(S.live)) {
     if (hid === hostId || !(g.step >= 4)) continue;
+    if (Date.now() - (g._srvStart || g.startedAt || 0) >= FREE_AFTER_MS) continue;
     const i = (g.dealt || []).findIndex(d => d.pid === pid);
     if (i < 0 || (g.out || {})[i]) continue;
     const p = S.players.find(x => x.id === pid);

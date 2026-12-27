@@ -407,12 +407,12 @@ a.plink{color:inherit}a.plink:hover{color:var(--red)}a.tp{color:inherit;text-dec
 .mkdone .i{width:22px;height:22px}
 .masks{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .mask{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 10px;border-radius:14px;border:1px solid #4a1820;background:radial-gradient(80% 70% at 50% 30%,#2a0a10,#0b0506);color:#e9c77a;font:inherit;font-weight:800;cursor:pointer;transition:transform .15s,border-color .15s}
-.mask:hover,.mask:focus-visible{transform:translateY(-2px);border-color:var(--red)}
+@media (hover:hover){.mask:hover{transform:translateY(-2px);border-color:var(--red)}}.mask:focus-visible{border-color:var(--red)}.mask{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .mask .mk{width:78%;height:auto;filter:drop-shadow(0 4px 10px rgba(196,32,46,.35))}
 @media(max-width:700px){.masks{grid-template-columns:repeat(4,1fr);gap:7px}.mask{padding:10px 4px 6px;border-radius:10px;font-size:13px}.mask .mk{width:90%}.mkturn b{font-size:19px}}
 .gtabs{display:flex;gap:6px;margin:4px 0 14px;border-bottom:1px solid #3a1419}
-.gtabs button{display:flex;align-items:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);font:inherit;font-weight:700;padding:10px 14px;cursor:pointer}
-.gtabs button.on{color:#fff;border-bottom-color:var(--red)}
+.gtabs button,.gtabs a{text-decoration:none;display:flex;align-items:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);font:inherit;font-weight:700;padding:10px 14px;cursor:pointer}
+.gtabs button.on,.gtabs a.on{color:#fff;border-bottom-color:var(--red)}
 .gtabs .i{width:18px;height:18px}
 .tmr{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
 .tmr .tn{font-size:22px}
@@ -645,7 +645,11 @@ function stats(){
  for(const a of S.awards||[]){const s=m[a.pid];if(!s)continue;if(a.key==='xp'){const d=+a.xp||0;s.pts+=d;if(Date.now()-a.date<30*DAY)s.p30+=d;continue}const d=mxp(a.key);if(HMED.some(x=>x[0]===a.key)){s.med[a.key]=(s.med[a.key]||0)+1;if(a.key==='best')s.best++}else s.sp[a.key]=(s.sp[a.key]||0)+1;s.mcount++;s.pts+=d;if(Date.now()-a.date<30*DAY)s.p30+=d}
  return m;
 }
-const nationalRank=(st,id)=>Object.values(st).sort((a,b)=>b.pts-a.pts||b.wins-a.wins||a.games-b.games).findIndex(x=>x.id===id)+1;
+const rankSort=(a,b)=>b.pts-a.pts||b.wins-a.wins||a.games-b.games;
+const nationalRank=(st,id)=>Object.values(st).filter(x=>x.games||x.pts).sort(rankSort).findIndex(x=>x.id===id)+1;
+// a player's cafe: the one they joined, otherwise the cafe they played most games in
+const homeOf=(st,p)=>{const mc=p&&p.myCafe&&cafeOf(p.myCafe);if(mc)return mc.name;const s=p&&st[p.id];if(!s)return '';const e=Object.entries(s.cafes).sort((a,b)=>b[1].games-a[1].games)[0];return e?e[0]:''};
+const cafeRankOf=(st,pid,home)=>{if(!home)return 0;return S.players.filter(p=>st[p.id]&&(st[p.id].games||st[p.id].pts)&&homeOf(st,p)===home).map(p=>st[p.id]).sort(rankSort).findIndex(x=>x.id===pid)+1};
 const HMED=[['best','بهترین بازیکن','gm0',70],['analyst','تحلیل‌گر','gm4',40],['plan','نقشه‌کش','gm6',40],['fact','فکت‌محور','gm3',40],['team','روح تیمی','gm8',30],['pop','بازیکن محبوب','gm2',30],['good','عملکرد خوب','gm5',30],['active','فعال','gm1',30],['doctor','دکتر','md_doctor',20],['sniper','اسنایپر','md_sniper',20],['detective','کارآگاه','md_detective',20],['bazpors','بازپرس','md_bazpors',20]];
 const SMED=[['m1','بهترین بازیکن کشور'],['m2','مستر'],['m3','تحلیلگر برتر'],['m4','بازیکن محبوب'],['m5','استاد مافیا'],['m6','مدافع شهر'],['m7','مشارکت ویژه']];
 const XPS=()=>S.settings.xp||{win:150,loss:30,lvl:1000};
@@ -759,7 +763,7 @@ const strip=(t,ic,href,lk,items,filt='')=>{const k=++tlN;return `<div class="top
 function vHome(){
  const sc=scOf('bazpors');
  const topHo=S.hosts.filter(h=>h.active).map(h=>({h,n:S.games.filter(g=>g.hostId===h.id).length,r:+h.likes||0})).sort((a,b)=>hs.h==='r'?b.r-a.r||b.n-a.n:b.n-a.n||b.r-a.r).slice(0,10);
- const st=stats(),topPl=S.players.map(p=>{const x=st[p.id];return {p,pts:x?.pts||0,md:x?x.mcount:0}}).filter(x=>x.pts>0||x.md>0).sort((a,b)=>hs.p==='md'?b.md-a.md||b.pts-a.pts:b.pts-a.pts).slice(0,10);
+ const st=stats(),topPl=S.players.map(p=>{const x=st[p.id];return {p,pts:x?.pts||0,md:x?x.mcount:0}}).filter(x=>x.pts>0||x.md>0).sort((a,b)=>hs.p==='md'?b.md-a.md||rankSort(st[a.p.id],st[b.p.id]):rankSort(st[a.p.id],st[b.p.id])).slice(0,10);
  return `<section class="hero"><img class="art" src="${IMG('hero')+'?v=2'}" alt=""><div class="in"><div class="tx">
   <div class="ey">WinShoo</div><h1>فراتر از <span>یک بازی</span><small>تجربه‌ای متفاوت از مافیا</small></h1>
   <div class="row" style="margin-top:14px"><a class="btn p cta" href="#scenarios">بازی رو شروع کن</a></div></div>
@@ -827,7 +831,7 @@ function vHostPub(id){
  const h=hostOf(id);
  if(!h)return `<div class="wrap band"><div class="card" style="text-align:center"><h2>گرداننده پیدا نشد</h2><p class="mut">شناسه‌ی «${esc(id)}» در وین‌شو ثبت نشده است.</p><a class="btn p" href="#hosts">رتبه‌بندی گردانندگان</a></div></div>`;
  const gs=S.games.filter(g=>g.hostId===h.id).sort((a,b)=>b.date-a.date);
- const R=hostRows(),nat=R.findIndex(x=>x.h.id===h.id)+1,cr=R.filter(x=>x.h.cafe===h.cafe),cafeRank=cr.findIndex(x=>x.h.id===h.id)+1;
+ const R=hostRows(),nat=R.findIndex(x=>x.h.id===h.id)+1,cr=R.filter(x=>h.cafeId?x.h.cafeId===h.cafeId:x.h.cafe===h.cafe),cafeRank=cr.findIndex(x=>x.h.id===h.id)+1;
  const joined=h.joined||(gs.length?gs[gs.length-1].date:Date.now());
  const md={};gs.forEach(g=>{if(g.best)md.best=(md.best||0)+1;Object.values(g.medals||{}).forEach(a=>a.forEach(k=>{if(k!=='best')md[k]=(md[k]||0)+1}))});
  const mdT=Object.values(md).reduce((a,b)=>a+b,0),pl=new Set(gs.flatMap(g=>g.players.map(p=>p.pid)).filter(Boolean)).size;
@@ -850,7 +854,7 @@ function vHostPub(id){
  </div></div>`;
 }
 function vRanks(){
- const st=stats(),all=Object.values(st).filter(s=>s.games).sort((a,b)=>b.pts-a.pts||b.wins-a.wins||a.games-b.games).slice(0,100);
+ const st=stats(),all=Object.values(st).filter(s=>s.games||s.pts).sort(rankSort).slice(0,100);
  return `<div class="wrap band"><h1 style="font-size:40px;font-weight:900">بهترین بازیکنان</h1><p class="mut" style="margin:0">۱۰۰ بازیکن برتر وین‌شو بر اساس XP</p><p class="mut">XP: برد ${fa(XPS().win)} · باخت ${fa(XPS().loss)} · به‌اضافه‌ی XP مدال‌ها · هر ${fa(XPS().lvl)} XP یک سطح</p><div class="card">${rankTable(all,1)}</div></div>`;
 }
 function hostRows(){const st=stats();return S.hosts.filter(h=>h.active).map(h=>{const gs=S.games.filter(g=>g.hostId===h.id);return {h,n:gs.length,pl:new Set(gs.flatMap(g=>g.players.map(p=>p.pid)).filter(Boolean)).size}}).sort((a,b)=>b.n-a.n||b.pl-a.pl)}
@@ -1036,7 +1040,8 @@ function scanQR(onCode){
 function seedLive(){const h=S.hosts[2]||S.hosts[1];if(!h)return;const sc=S.scen.find(x=>x.id==='capo')||S.scen[0];
  const ppl=[S.players[2],S.players[6],S.players[7],S.players[8]].filter(Boolean).map(p=>({pid:p.id,name:p.name}));while(ppl.length<10)ppl.push({pid:null,name:'مهمان '+fa(ppl.length+1)});
  const dealt=dealRoles(sc,ppl);S.live[h.id]={step:5,scen:sc.id,n:10,rows:dealt.map(d=>({v:d.pid||d.name})),dealt,rv:10,warns:{},pts:{},out:{},med:{},winner:'',notes:'',turn:3,t5:'timer',tRun:false,tEl:0,tStart:1,masks:[],picked:[],startedAt:Date.now()-25*60000}}
-const liveOf=pid=>{for(const [hid,g] of Object.entries(S.live||{})){const i=(g.dealt||[]).findIndex(d=>d.pid===pid);if(g.step>=4&&i>=0&&!(g.out||{})[i]&&!((pOf(pid)||{}).blocked||[]).includes(hid))return {hid,g,i,h:S.hosts.find(x=>x.id===hid)}}return null};
+const FREE_MIN=30,freedAll=g=>!!(g&&g.startedAt&&Date.now()-g.startedAt>=FREE_MIN*60000);
+const liveOf=pid=>{for(const [hid,g] of Object.entries(S.live||{})){const i=(g.dealt||[]).findIndex(d=>d.pid===pid);if(g.step>=4&&i>=0&&!freedAll(g)&&!(g.out||{})[i]&&!((pOf(pid)||{}).blocked||[]).includes(hid))return {hid,g,i,h:S.hosts.find(x=>x.id===hid)}}return null};
 const busyFor=(pid,hid)=>{const L=liveOf(pid);return L&&L.hid!==hid?L:null};
 const blockedBy=(pid,hid)=>((pOf(pid)||{}).blocked||[]).includes(hid);
 function rateCards(p){const L=(S.rates||[]).filter(r=>r.pid===p.id&&r.status==='pending').sort((a,b)=>b.date-a.date);if(!L.length)return '';
@@ -1112,23 +1117,26 @@ function cancelGame(){const L=$('#layer');
  $('#cgy').onclick=()=>{const h=H();if(S.live)delete S.live[h.id];W=null;save();L.innerHTML='';toast('بازی لغو شد');location.hash='host';render()}}
 /* ---------- cafe invites ---------- */
 const myInvites=pid=>(S.invites||[]).filter(v=>v.pid===pid&&v.status==='pending');
-function inviteCards(p){const L=myInvites(p.id);if(!L.length)return '';return L.map(v=>{const h=S.hosts.find(x=>x.id===v.hostId);return `<div class="card inv"><span class="ki">${I('users')}</span><div class="sp"><b>دعوت به ${esc(v.cafe)}</b><p class="small mut" style="margin:2px 0 0">${esc(h?.name||'گرداننده')} شما را در ${jd(v.date)} به بازی اضافه کرد. آیا مایل هستید جزو بازیکنان این کافه شوید؟</p></div><div class="row" style="flex-wrap:nowrap"><button class="btn p s" data-inv="${v.id}" data-ans="1">بله، عضو می‌شوم</button><button class="btn s" data-inv="${v.id}" data-ans="0">نه، ممنون</button></div></div>`}).join('')}
+function inviteCards(p){const L=myInvites(p.id);if(!L.length)return '';return L.map(v=>{const h=S.hosts.find(x=>x.id===v.hostId);return `<div class="card inv"><span class="ki">${I('users')}</span><div class="sp"><b>عضویت در ${esc(v.cafe)}</b><p class="small mut" style="margin:2px 0 0">شما در ${jd(v.date)} با ${esc(h?.name||'گرداننده')} در ${esc(v.cafe)} بازی کردید. آیا می‌خواهید عضو این کافه شوید؟${(()=>{const p=pOf(v.pid),mc=p&&p.myCafe&&cafeOf(p.myCafe);return mc&&mc.id!==v.cafeId?` (کافه‌ی فعلی شما ${esc(mc.name)} است و به کافه‌ی جدید منتقل می‌شوید.)`:''})()}</p></div><div class="row" style="flex-wrap:nowrap"><button class="btn p s" data-inv="${v.id}" data-ans="1">بله، عضو می‌شوم</button><button class="btn s" data-inv="${v.id}" data-ans="0">نه، ممنون</button></div></div>`}).join('')}
 function bindInvites(){$$('[data-inv]').forEach(b=>b.onclick=()=>{const v=(S.invites||[]).find(x=>x.id===b.dataset.inv);if(!v)return;const yes=b.dataset.ans==='1';v.status=yes?'accepted':'declined';v.answered=Date.now();
- if(yes){const p=pOf(v.pid),h=S.hosts.find(x=>x.id===v.hostId);p.memberOf=[...new Set([...(p.memberOf||[]),v.cafe])];if(h){h.roster=[...new Set([...(h.roster||[]),v.pid])];S.notif.push({to:h.id,date:Date.now(),text:`${p.name} عضو بازیکنان ${v.cafe} شد.`})}}
+ if(yes){const p=pOf(v.pid),h=S.hosts.find(x=>x.id===v.hostId),c=v.cafeId&&cafeOf(v.cafeId);p.memberOf=[...new Set([...(p.memberOf||[]),v.cafe])];
+  if(c&&okCafe(c)){p.myCafe=c.id;(S.invites||[]).forEach(x=>{if(x!==v&&x.pid===p.id&&x.status==='pending'&&x.cafeId===c.id){x.status='accepted';x.answered=Date.now()}})}
+  if(h){if(!c)h.roster=[...new Set([...(h.roster||[]),v.pid])];S.notif.push({to:h.id,date:Date.now(),text:`${p.name} عضو بازیکنان ${v.cafe} شد.`})}}
  save();toast(yes?'به بازیکنان '+v.cafe+' اضافه شدید':'دعوت رد شد');render()})}
-function addInvites(h,pl){S.invites=S.invites||[];S.cafeReq=S.cafeReq||[];const cafe=h.cafe;
- pl.filter(p=>p.pid).forEach(x=>{const p=pOf(x.pid);if(!p)return;if((p.memberOf||[]).includes(cafe)||S.invites.some(v=>v.pid===x.pid&&v.cafe===cafe))return;
-  S.invites.push({id:'I'+Date.now()+Math.random().toString(36).slice(2,6),pid:x.pid,cafe,hostId:h.id,date:Date.now(),status:'pending'});
-  S.notif.push({to:x.pid,date:Date.now(),text:`${cafe} شما را به بازی اضافه کرد. در پروفایل خود می‌توانید عضو بازیکنان این کافه شوید.`})})}
+function addInvites(h,pl){S.invites=S.invites||[];S.cafeReq=S.cafeReq||[];const c=h.cafeId&&cafeOf(h.cafeId);if(!c||!okCafe(c))return;
+ pl.filter(p=>p.pid).forEach(x=>{const p=pOf(x.pid);if(!p||p.myCafe===c.id)return;
+  if(S.invites.some(v=>v.pid===x.pid&&v.cafeId===c.id&&v.status==='pending'))return;
+  S.invites.push({id:'I'+Date.now()+Math.random().toString(36).slice(2,6),pid:x.pid,cafe:c.name,cafeId:c.id,hostId:h.id,date:Date.now(),status:'pending'});
+  S.notif.push({to:x.pid,date:Date.now(),text:`شما در ${c.name} بازی کردید. در پروفایل خود می‌توانید عضو این کافه شوید.`})})}
 function playerShell(tab,body){
  const T=[['me','user','پروفایل'],['me-stats','chart','آمار و عملکرد'],['me-games','pad','بازی‌های من'],['me-medals','trophy','مدال‌ها و افتخارات'],['me-rank','crown','رتبه‌بندی'],['me-cafes','users','مجموعه‌ها'],['u/'+me().id,'ext','صفحه‌ی عمومی من'],['me-settings','gear','تنظیمات']];
  return `<div class="app ${sideC?'col':''}"><section class="grid">${body}</section><aside class="side">${stgBtn()}${T.map(([k,i,t])=>`<a href="#${k}" class="${tab===k?'on':''}" title="${t}">${I(i)}<span class="lbl">${t}</span></a>`).join('')}</aside></div>`;
 }
 function pData(pid){
  pid=pid||me().id;const st=stats(),s=st[pid],p=pOf(pid);
- const cafes=Object.entries(s.cafes).sort((a,b)=>b[1].games-a[1].games),mc=p.myCafe&&S.cafes.find(c=>c.id===p.myCafe),home=mc?mc.name:cafes[0]?.[0];
- const cafeRank=home?Object.values(st).filter(x=>x.cafes[home]).sort((a,b)=>b.cafes[home].pts-a.cafes[home].pts).findIndex(x=>x.id===p.id)+1:0;
- return {st,s,p,cafes,home,cafeRank,nat:nationalRank(st,p.id),active:Object.values(st).filter(x=>x.games).length,wp:s.games?Math.round(s.wins/s.games*100):0};
+ const cafes=Object.entries(s.cafes).sort((a,b)=>b[1].games-a[1].games),home=homeOf(st,p);
+ const cafeRank=cafeRankOf(st,p.id,home);
+ return {st,s,p,cafes,home,cafeRank,nat:nationalRank(st,p.id),active:Object.values(st).filter(x=>x.games||x.pts).length,wp:s.games?Math.round(s.wins/s.games*100):0};
 }
 function lastMonths(n=6){const a=[];for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);a.push({y:d.getFullYear(),m:d.getMonth(),t:new Date(d),w:0,l:0,n:0})}return a}
 function chartCards(D){
@@ -1151,8 +1159,8 @@ const cafeTable=(D,r)=>`<div class="scroll"><table class="stack"><thead><tr><th>
 function rankCards(D){
  const {s,home}=D,c=s.cafes[home]||{games:0,wins:0,loss:0,pts:0};
  const kv=a=>`<div class="kv">${a.map(([i,t,v])=>`<div><span>${t}</span><span class="row" style="gap:0"><b>${v}</b><span class="ki ${i}">${I(i)}</span></span></div>`).join('')}</div>`;
- return `<div class="two"><div class="card"><div class="row"><h3 class="sp">رتبه بازیکن در بین تمام بازیکنان فعال کشور</h3><a class="small red" href="#me-rank">رتبه‌بندی کشور</a></div><div class="rank">${kv([['trophy','امتیاز',fa(s.pts)],['pad','تعداد بازی',fa(s.games)],['check','تعداد برد',fa(s.wins)],['x','تعداد باخت',fa(s.loss)],['chart','درصد برد',fa(D.wp)+'٪']])}<div class="big"><svg viewBox="0 0 60 40" width="70" style="margin:0 auto 10px;display:block"><rect x="4" y="26" width="10" height="14" fill="#e5192b"/><rect x="18" y="18" width="10" height="22" fill="#e5192b"/><rect x="32" y="10" width="10" height="30" fill="#e5192b"/><rect x="46" y="2" width="10" height="38" fill="#e5192b"/></svg><b style="color:#fff">${fa(D.nat)}</b></div></div></div>
- <div class="card"><div class="row"><h3 class="sp">رتبه بازیکن در ${esc(home||'کافه')}</h3><a class="small red" href="#ranks">مشاهده رتبه‌بندی کافه ›</a></div><div class="rank">${kv([['trophy','امتیاز',fa(c.pts)],['pad','تعداد بازی',fa(c.games)],['check','تعداد برد',fa(c.wins)],['x','تعداد باخت',fa(c.loss)],['chart','درصد برد',fa(c.games?Math.round(c.wins/c.games*100):0)+'٪']])}<div class="big"><svg viewBox="0 0 80 50" width="90" style="margin:0 auto 6px;display:block"><path d="M20 45C8 38 4 24 8 8M60 45c12-7 16-21 12-37" stroke="#f5b423" stroke-width="3" fill="none"/><path d="M8 14l-5-3M7 22l-6-1M9 30l-6 1M13 37l-5 4M72 14l5-3M73 22l6-1M71 30l6 1M67 37l5 4" stroke="#f5b423" stroke-width="3"/></svg><b>${fa(D.cafeRank||'—')}</b><span class="small mut">رتبه ${fa(D.cafeRank||'—')} در ${esc(home||'')}</span></div></div></div></div>`;
+ return `<div class="two"><div class="card"><div class="row"><h3 class="sp">رتبه بازیکن در بین تمام بازیکنان فعال کشور</h3><a class="small red" href="#me-rank">رتبه‌بندی کشور</a></div><div class="rank">${kv([['trophy','XP کل',fa(s.pts)],['pad','تعداد بازی',fa(s.games)],['check','تعداد برد',fa(s.wins)],['x','تعداد باخت',fa(s.loss)],['chart','درصد برد',fa(D.wp)+'٪']])}<div class="big"><svg viewBox="0 0 60 40" width="70" style="margin:0 auto 10px;display:block"><rect x="4" y="26" width="10" height="14" fill="#e5192b"/><rect x="18" y="18" width="10" height="22" fill="#e5192b"/><rect x="32" y="10" width="10" height="30" fill="#e5192b"/><rect x="46" y="2" width="10" height="38" fill="#e5192b"/></svg><b style="color:#fff">${fa(D.nat)}</b></div></div></div>
+ <div class="card"><div class="row"><h3 class="sp">رتبه بازیکن در ${esc(home||'کافه')}</h3><a class="small red" href="#me-rank-cafe">رتبه‌بندی کافه ›</a></div><div class="rank">${kv([['trophy','XP کل',fa(s.pts)],['pad','بازی در این کافه',fa(c.games)],['check','تعداد برد',fa(c.wins)],['x','تعداد باخت',fa(c.loss)],['chart','درصد برد',fa(c.games?Math.round(c.wins/c.games*100):0)+'٪']])}<div class="big"><svg viewBox="0 0 80 50" width="90" style="margin:0 auto 6px;display:block"><path d="M20 45C8 38 4 24 8 8M60 45c12-7 16-21 12-37" stroke="#f5b423" stroke-width="3" fill="none"/><path d="M8 14l-5-3M7 22l-6-1M9 30l-6 1M13 37l-5 4M72 14l5-3M73 22l6-1M71 30l6 1M67 37l5 4" stroke="#f5b423" stroke-width="3"/></svg><b>${fa(D.cafeRank||'—')}</b><span class="small mut">رتبه ${fa(D.cafeRank||'—')} در ${esc(home||'')}</span></div></div></div></div>`;
 }
 function vMe(tab){
  if(me()?.type!=='player')return needLogin();
@@ -1164,13 +1172,16 @@ function vMe(tab){
   ['star','XP کل',fa(s.pts),`<span style="color:var(--green)">↑ ${fa(s.p30)}+</span> در ۳۰ روز اخیر`,'gold'],
   ['pad','تعداد بازی‌ها',fa(s.games),'',''],['trophy','برد این بازیکن',fa(s.wins),`(${fa(D.wp)}٪)`,'green'],['x','باخت این بازیکن',fa(s.loss),`(${fa(s.games?100-D.wp:0)}٪)`,'red'],
   ['crown','رتبه در کافه خود',fa(D.cafeRank||'—'),esc(D.home||''),'flat'],['chart','رتبه در کل کشور',fa(D.nat),'','flat2']].reverse().map(([i,t,v,x,c])=>`<div class="card"><div class="ic ${c}">${I(i)}</div><b>${v}</b><div class="small">${t}</div><div class="tiny mut">${x}</div></div>`).join('')}</div>`;
- const known=/^me(-(stats|games|medals|rank|cafes|settings))?$/.test(tab)?tab:'me';
+ const known=/^me(-(stats|games|medals|rank|rank-cafe|cafes|settings))?$/.test(tab)?tab:'me';
  if(known==='me')b=liveCards(p)+rateCards(p)+inviteCards(p)+head+six+chartCards(D)+`<div class="card"><div class="row ltr"><h3 class="sp">مدال‌ها و افتخارات</h3><a class="small red" href="#me-medals">مشاهده همه مدال‌ها ›</a></div>${badgeGrid(D)}</div>
   <div class="two"><div class="card"><div class="row ltr"><h3 class="sp">آخرین بازی‌ها</h3><a class="small red" href="#me-games">مشاهده همه ›</a></div>${gamesTable(D,5)}</div><div class="card"><div class="row ltr"><h3 class="sp">آمار فعالیت در کافه‌های مختلف</h3>${rangeSel('pCafe')}</div>${cafeTable(D,ranges.pCafe)}</div></div>`+rankCards(D);
  else if(known==='me-stats')b=six+chartCards(D)+rankCards(D);
  else if(known==='me-games')b=`<div class="card"><h2>بازی‌های من (${fa(s.games)})</h2>${gamesTable(D,999)}</div>`;
  else if(known==='me-medals')b=`<div class="card"><h2>مدال‌ها و افتخارات</h2>${badgeGrid(D)}</div><div class="card"><h3>نشان‌های بازیکن</h3><div class="coin">${COINS.map(([k,t,f])=>`<div style="${f(s)?'':'opacity:.3;filter:grayscale(1)'}"><img src="${IMG(k)}" alt=""><span class="small">${t}</span></div>`).join('')}</div></div>`;
- else if(known==='me-rank'){const all=Object.values(D.st).filter(x=>x.games).sort((a,b)=>b.pts-a.pts||b.wins-a.wins||a.games-b.games);b=rankCards(D)+`<div class="card"><h2>رتبه‌بندی کشور</h2>${rankTable(all)}</div>`}
+ else if(known==='me-rank'||known==='me-rank-cafe'){const cafeT=known==='me-rank-cafe';
+  const all=cafeT?S.players.filter(p=>D.st[p.id]&&(D.st[p.id].games||D.st[p.id].pts)&&D.home&&homeOf(D.st,p)===D.home).map(p=>D.st[p.id]).sort(rankSort):Object.values(D.st).filter(x=>x.games||x.pts).sort(rankSort);
+  const tabs=`<div class="gtabs" role="tablist"><a class="${cafeT?'':'on'}" href="#me-rank" role="tab">${I('chart')}رتبه‌بندی کشور</a><a class="${cafeT?'on':''}" href="#me-rank-cafe" role="tab">${I('crown')}رتبه‌بندی ${esc(D.home||'کافه')}</a></div>`;
+  b=rankCards(D)+`<div class="card">${tabs}${cafeT&&!D.home?'<p class="mut">هنوز عضو کافه‌ای نیستید و در کافه‌ای بازی نکرده‌اید.</p>':`<p class="small mut" style="margin-top:0">${cafeT?'رتبه بین بازیکنان '+esc(D.home)+' بر اساس XP کل؛ همان ترتیبی که رتبه‌ی کشور با آن حساب می‌شود.':'رتبه بین همه‌ی بازیکنان فعال کشور بر اساس XP کل.'}</p>${rankTable(cafeT?all:all.slice(0,100))}${!cafeT&&D.nat>100?`<p class="small mut">رتبه‌ی شما: ${fa(D.nat)}</p>`:''}`}</div>`}
  else if(known==='me-cafes')b=`<div class="card"><h2>مجموعه‌هایی که در آن بازی کرده‌اید</h2>${cafeTable(D)}</div>`+branchesBlock(0);
  else b=`<div class="card"><h2>تنظیمات پروفایل</h2><form id="psf" class="grid"><div class="row">${avatar(p)}<label class="btn o s">تغییر عکس<input type="file" accept="image/*" id="pph" hidden></label></div><label>نام و نام خانوادگی<input id="p1" value="${esc(p.name)}" required></label><label>شهر<input id="p2" value="${esc(p.city||'')}"></label><label>ایمیل (اختیاری)<input id="p4" type="email" dir="ltr" value="${esc(p.email||'')}"></label><label>رمز جدید <span class="tiny mut">(برای تغییر رمز پر کنید)</span><input id="p5" type="password" autocomplete="new-password"></label><label>درباره من<input id="p3" value="${esc(p.bio||'')}" maxlength="80"></label>
   <label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="pcs" ${p.consent?'checked':''} style="width:22px;min-height:22px;flex:none"><span class="small">دریافت پیامک اطلاع‌رسانی تورنمنت‌ها و رویدادها</span></label><button class="btn p">ذخیره</button></form>
@@ -1180,7 +1191,7 @@ function vMe(tab){
   <b class="small" style="display:block;margin-top:14px">کافه‌ی من</b><div class="chips">${(()=>{const c=p.myCafe&&cafeOf(p.myCafe);return c?`<span class="chip"><img class="av" src="${cImg(c)}" alt=""><b>${esc(c.name)}</b> <span class="tiny mut">${c.uid}</span><button type="button" id="rmc" aria-label="حذف">×</button></span>`:'<span class="tiny mut">هنوز کافه‌ای انتخاب نکرده‌اید.</span>'})()}</div>
   <div class="pkw"><input id="myc" placeholder="${p.myCafe?'تغییر کافه: ':''}اسم یا کد کافه (مثل Winc123456)" autocomplete="off"><div class="pkl" id="mycs" hidden></div></div></div>
   <div class="row" style="gap:14px;align-items:center;margin:10px 0"><div class="qrbox sm">${qrSvg(p.id,120)}</div><p class="small mut" style="margin:0">QR شناسه‌ی شما. گرداننده می‌تواند با اسکن این کد شما را به بازی اضافه کند.</p></div><p class="small mut">شناسه‌ی شما: <b style="color:var(--ink)">${p.id}</b> <button class="btn s" id="cp">کپی</button> · این شناسه را به گرداننده بدهید تا بازی‌ها در کارنامه‌تان ثبت شود.</p></div>`;
- return playerShell(known,b);
+ return playerShell(known==='me-rank-cafe'?'me-rank':known,b);
 }
 function bindMe(){bindRanges();bindInvites();bindLive();bindRates();const mq=$('#myqr');if(mq)mq.onclick=()=>showMyQR(pOf(me().id));
  const cp=$('#cp');if(cp)cp.onclick=()=>navigator.clipboard?.writeText(me().id).then(()=>toast('کپی شد'),()=>toast(me().id));
@@ -1217,7 +1228,8 @@ function vHost(){
  const rg=gs.filter(g=>inRange(g.date,ranges.host)),rmw=rg.filter(g=>g.winner==='mafia').length,rcw=rg.length-rmw,rmp=rg.length?Math.round(rmw/rg.length*100):0;
  const mw=gs.filter(g=>g.winner==='mafia').length,cw=gs.length-mw,mp=gs.length?Math.round(mw/gs.length*100):0;
  const pids=new Set(gs.flatMap(g=>g.players.map(p=>p.pid)).filter(Boolean));
- const top=[...pids].map(id=>({id,c:st[id].cafes[h.cafe]||{pts:0}})).sort((a,b)=>b.c.pts-a.c.pts).slice(0,5);
+ const mem=h.cafeId?S.players.filter(p=>p.myCafe===h.cafeId).map(p=>p.id):[];
+ const top=[...new Set([...pids,...mem])].filter(id=>st[id]&&(st[id].games||st[id].pts)).map(id=>({id,c:{pts:st[id].pts}})).sort((a,b)=>rankSort(st[a.id],st[b.id])).slice(0,5);
  const plays=gs.reduce((a,g)=>a+g.players.length,0);
  const mc=monthCount(h.id);
  const center=`<div class="banner withgm"><img src="${IMG('g_banner')}" alt=""><span class="gm gmw"><span class="cr2">${I('crown')}</span><span class="wm"><b>Win<i>Shoo</i></b><small>GAME MASTER</small></span></span><div class="t"><h2>به پنل گرداننده خودت خوش آمدی</h2><p class="small mut" style="margin:0">مدیریت حرفه‌ای بازی‌ها، بازیکنان و تجربه‌های متفاوت از مافیا</p></div></div>
@@ -1226,7 +1238,7 @@ function vHost(){
  <div class="card"><div class="row" style="direction:ltr"><h3 class="sp row" style="gap:8px;margin:0;direction:ltr"><span class="red">${I('pad')}</span>اجرای بازی جدید</h3><span class="small mut">سناریوی مورد نظر را انتخاب کنید</span></div>
   <div class="qsw"><button class="tla" type="button" data-qsc="1" aria-label="قبلی"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="qsr" id="qsr">${[...['shahname','heist','capo','bazpors'].map(id=>S.scen.find(s=>s.id===id&&s.on)).filter(Boolean),...S.scen.filter(s=>s.on&&!['bazpors','capo','heist','shahname'].includes(s.id))].map(s=>`<button class="sc ${quick.scen===s.id?'on':''}" data-q="${s.id}"><img src="${IMG(s.thumb||s.img||'g_sc1')}" alt="" style="aspect-ratio:16/9"><div class="b" style="margin-top:-30px"><h3 style="font-size:20px">${esc(s.name)}</h3>${s.soon?'<span class="pill" style="font-size:10px;padding:2px 8px">به زودی</span>':''}</div></button>`).join('')}</div><button class="tla" type="button" data-qsc="-1" aria-label="بعدی"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
   <div class="row" style="direction:ltr"><span class="sp"></span><button class="btn p" id="qs" ${canRun(h)?'':'disabled'}>${I('play')} شروع تقسیم نقش‌ها</button></div></div>`;
- return hostShell('host',`<div class="hgrid"><div class="grid">${subCard(h)}${cafeCard(h,gs,pids)}</div><div class="grid">${center}</div></div>`,`<div class="three hb"><div class="card top5"><h3 class="row" style="gap:6px"><span style="color:var(--gold)">${I('trophy')}</span>بازیکنان برتر (بیشترین امتیاز)</h3>${top.map((t,i)=>`<div><span class="num ${i<3?'g'+(i+1):''}">${fa(i+1)}</span>${avatar(pOf(t.id),'r')}<b>${esc(pName(t.id))}</b><span class="small row" style="gap:6px">امتیاز ${fa(t.c.pts)} <span style="color:${['#f5b423','#b8c3d6','#cd7f3a'][i]||'transparent'}">${I(i===2?'trophy':'crown','cr')}</span></span></div>`).join('')}</div>
+ return hostShell('host',`<div class="hgrid"><div class="grid">${subCard(h)}${cafeCard(h,gs,pids)}</div><div class="grid">${center}</div></div>`,`<div class="three hb"><div class="card top5"><h3 class="row" style="gap:6px"><span style="color:var(--gold)">${I('trophy')}</span>بازیکنان برتر ${h.cafeId?'کافه':'شما'} (XP کل)</h3>${top.map((t,i)=>`<div><span class="num ${i<3?'g'+(i+1):''}">${fa(i+1)}</span>${avatar(pOf(t.id),'r')}<b>${esc(pName(t.id))}</b><span class="small row" style="gap:6px">امتیاز ${fa(t.c.pts)} <span style="color:${['#f5b423','#b8c3d6','#cd7f3a'][i]||'transparent'}">${I(i===2?'trophy':'crown','cr')}</span></span></div>`).join('')}</div>
  <div class="card"><div class="row"><h3 class="sp" style="margin:0">نتایج کلی بازی‌های اجرا شده</h3>${rangeSel('host')}</div><div class="dn"><div class="lg small"><div><i style="background:var(--red)"></i><span>برد تیم مافیا<br>${fa(rmw)} (${fa(rmp)}٪)</span></div><div><i style="background:var(--blue)"></i><span>برد تیم شهروند<br>${fa(rcw)} (${fa(rg.length?100-rmp:0)}٪)</span></div></div><div class="donut" style="background:conic-gradient(var(--red) 0 ${rmp}%,var(--blue) ${rmp}% 100%)"><div><b>${fa(rg.length)}</b><span class="small mut">بازی اجرا شده</span></div></div></div></div>
  <div class="card"><div class="row"><h3 class="sp row" style="gap:6px"><span class="red">${I('x')}</span>آخرین بازی‌های اجرا شده</h3><a class="small red" href="#host-history">مشاهده همه</a></div><table class="rg"><thead><tr><th>تاریخ</th><th>سناریو</th><th class="n">تعداد بازیکن</th><th>نتیجه</th></tr></thead><tbody>${gs.slice(0,5).map(g=>`<tr><td>${jd(g.date)}</td><td>${esc(scOf(g.scen).name)}</td><td class="n">${fa(g.players.length)}</td><td><span class="tag ${g.winner==='mafia'?'m':'c'}">برد ${g.winner==='mafia'?'مافیا':'شهروند'}</span></td></tr>`).join('')}</tbody></table></div></div>
  <div class="card"><div class="row"><h3 class="sp row" style="gap:6px"><span style="color:var(--gold)">${I('trophy')}</span>بیشتر مدال‌های اهدا شده</h3><a class="small red" href="#host-medals">مشاهده همه مدال‌ها ›</a></div><div class="coin c10">${HMED.map(([k,t,img])=>`<div><img src="${IMG(img)}" alt=""><b>${fa(gs.reduce((a,g)=>a+Object.values(g.medals||{}).filter(x=>x.includes(k)).length,0))}</b><span class="small mut">${t}</span><span class="cxp">${fa(mxp(k))} XP</span></div>`).join('')}</div></div>`);
@@ -1259,15 +1271,15 @@ function vNew(){
   ${all?`<div class="mkdone">${I('check')}<b>همه‌ی بازیکنان نقش خود را دیدند.</b></div>`
    :`<div class="mkturn"><span class="mut small">بازیکن ${fa(W.rv+1)} از ${fa(N)}</span><b>نوبت ${esc(cur.name)}</b><span class="mut small">گوشی را جلوی بازیکن بگیرید تا یکی از ماسک‌ها را انتخاب کند.</span></div>`}
   <div class="masks">${W.masks.map((m,i)=>W.picked.includes(i)?'':`<button class="mask" data-mk="${i}" type="button" aria-label="ماسک ${fa(i+1)}">${MASK}<span>${fa(i+1)}</span></button>`).join('')}</div>
-  <div class="row" style="margin-top:14px">${W.rv?'':'<button class="btn" id="bk">بازگشت</button>'}<button class="btn p" id="nx" ${all?'':'disabled'}>شروع بازی</button></div>`}
+  <div class="row" style="margin-top:14px">${W.rv?'':'<button class="btn" id="bk">بازگشت و ویرایش بازیکنان</button>'}<button class="btn p" id="nx" ${all?'':'disabled'}>شروع بازی</button></div>${W.rv?'':'<p class="tiny mut" style="margin:6px 0 0">تا وقتی کسی ماسکی انتخاب نکرده، می‌توانید برگردید و بازیکن اضافه یا حذف کنید.</p>'}<div></div>`}
  if(W.step===5){if(!W.tStart)tGo();const tab=W.t5||'timer',cur=W.dealt[W.turn||0];
   const tabs=`<div class="gtabs" role="tablist"><button class="${tab==='timer'?'on':''}" data-t5="timer" role="tab">${I('hist')}تایمر</button><button class="${tab==='pl'?'on':''}" data-t5="pl" role="tab">${I('users')}بازیکنان و امتیاز</button></div>`;
   const body=tab==='timer'?`<div class="tmr"><span class="mut small">در حال صحبت</span><b class="tn">${esc(cur?cur.name:'')}</b><div id="tm" class="tm">${tFmt(tEl())}</div>
    <div class="row tmb"><button class="btn p big" id="tnext">${I('arr')}نفر بعد · صفر و شروع</button></div>
    <div class="row tmb"><button class="btn" id="treset">صفر کن و شروع</button><button class="btn" id="tpause">${W.tRun?'توقف':'ادامه'}</button></div>
    <p class="tiny mut" style="margin:10px 0 4px">انتخاب مستقیم نفر صحبت‌کننده:</p><div class="chips tpl">${W.dealt.map((d,i)=>`<button class="chip ${i===(W.turn||0)?'on':''} ${(W.out||{})[i]?'isout':''}" data-turn="${i}">${fa(i+1)}. ${esc(d.name)}</button>`).join('')}</div></div>`
-   :`<p class="tiny mut" style="margin:0 0 10px">امتیازها فقط برای شما و فقط در همین بازی است و جایی ثبت نمی‌شود. بازیکنی که کشته شد را «از بازی خارج شد» بزنید تا بتواند در بازی دیگری شرکت کند؛ او همچنان عضو تیمش است و در صورت برد امتیاز و مدال می‌گیرد. در مرحله‌ی ثبت نتیجه بازیکنان به ترتیب همین امتیاز نشان داده می‌شوند.</p>
-   <table class="stack gpl"><thead><tr><th>بازیکن</th><th>نقش</th><th>امتیاز</th><th>اخطار</th></tr></thead><tbody>${W.dealt.map((d,i)=>`<tr class="${(W.out||{})[i]?'isout':''}"><td>${esc(d.name)} <button class="btn s outb ${(W.out||{})[i]?'on':''}" data-out="${i}" aria-pressed="${!!(W.out||{})[i]}">${(W.out||{})[i]?'خارج شد ✓':'از بازی خارج شد'}</button></td><td><span class="tag ${TEAM[d.team][2]}">${esc(d.role)}</span></td><td><div class="row"><button class="btn s" data-pt="${i}" data-d="-1" aria-label="کم کردن امتیاز">−</button><b class="ptv">${fa(W.pts[i]||0)}</b><button class="btn s ptp" data-pt="${i}" data-d="1" aria-label="یک امتیاز">+۱</button></div></td><td><div class="row"><button class="btn s" data-w="${i}" data-d="-1" aria-label="کم کردن اخطار">−</button><b>${fa(W.warns[i]||0)}</b><button class="btn s" data-w="${i}" data-d="1" aria-label="افزودن اخطار">+</button></div></td></tr>`).join('')}</tbody></table>`;
+   :`<p class="tiny mut" style="margin:0 0 10px">امتیازها فقط برای شما و فقط در همین بازی است و جایی ثبت نمی‌شود. ${freedAll(W)?'<b style="color:var(--gold)">۳۰ دقیقه از شروع بازی گذشته و همه‌ی بازیکنان خودکار آزاد شده‌اند؛ نیازی به «از بازی خارج شد» نیست.</b>':'بازیکنی که کشته شد را «از بازی خارج شد» بزنید تا بتواند در بازی دیگری شرکت کند؛ او همچنان عضو تیمش است و در صورت برد امتیاز و مدال می‌گیرد. ۳۰ دقیقه بعد از شروع بازی همه خودکار آزاد می‌شوند.'} در مرحله‌ی ثبت نتیجه بازیکنان به ترتیب همین امتیاز نشان داده می‌شوند.</p>
+   <table class="stack gpl"><thead><tr><th>بازیکن</th><th>نقش</th><th>امتیاز</th><th>اخطار</th></tr></thead><tbody>${W.dealt.map((d,i)=>`<tr class="${(W.out||{})[i]?'isout':''}"><td>${esc(d.name)} ${freedAll(W)?'':`<button class="btn s outb ${(W.out||{})[i]?'on':''}" data-out="${i}" aria-pressed="${!!(W.out||{})[i]}">${(W.out||{})[i]?'خارج شد ✓':'از بازی خارج شد'}</button>`}</td><td><span class="tag ${TEAM[d.team][2]}">${esc(d.role)}</span></td><td><div class="row"><button class="btn s" data-pt="${i}" data-d="-1" aria-label="کم کردن امتیاز">−</button><b class="ptv">${fa(W.pts[i]||0)}</b><button class="btn s ptp" data-pt="${i}" data-d="1" aria-label="یک امتیاز">+۱</button></div></td><td><div class="row"><button class="btn s" data-w="${i}" data-d="-1" aria-label="کم کردن اخطار">−</button><b>${fa(W.warns[i]||0)}</b><button class="btn s" data-w="${i}" data-d="1" aria-label="افزودن اخطار">+</button></div></td></tr>`).join('')}</tbody></table>`;
   b=`<h2>جریان بازی</h2>${tabs}${body}<div class="row" style="margin-top:14px"><button class="btn p ${minsLeft()?'wait':''}" id="nx">${endLbl()}</button></div>`}
  if(W.step===6){const ord=W.dealt.map((d,i)=>i).sort((x,y)=>(W.pts[y]||0)-(W.pts[x]||0));const anyPt=ord.some(i=>W.pts[i]);
   const opts=ord.map(i=>{const d=W.dealt[i];return `<option value="${i}">${esc(d.name)} (${esc(d.role)})${W.pts[i]?' · '+fa(W.pts[i])+' امتیاز':''}</option>`}).join('');
@@ -1302,7 +1314,7 @@ function bindNew(){
  const orm=$('#orm');if(orm)orm.onclick=()=>{saveF();oneMed(null);render()};
  $$('[data-mrm]').forEach(e=>e.onclick=()=>{saveF();const [k,i]=e.dataset.mrm.split(':');W.med[k]=(W.med[k]||[]).filter(x=>x!==+i);render()});
  $$('[data-win]').forEach(e=>e.onclick=()=>{saveF();W.winner=e.dataset.win;render()});
- const bk=$('#bk');if(bk)bk.onclick=()=>{W.step=W.step===4?2:W.step-1;render()};
+ const bk=$('#bk');if(bk)bk.onclick=()=>{if(W.step===4){if(W.rv)return;W.step=2;delete W.startedAt;delete W.dealt;W.picked=[];W.rv=0;if(S.live)delete S.live[H().id];save();render();return}W.step=W.step-1;render()};
  const tg=$('#tg');if(tg)tg.onclick=()=>{W.shown=!W.shown;render()};
  const rd=$('#rd');if(rd)rd.onclick=()=>{deal();toast('نقش‌ها دوباره پخش شد');render()};
  const go=$('#go');if(go)go.onclick=reveal;
@@ -1348,7 +1360,7 @@ function pickMask(i){
  const m=W.masks[i],d=W.dealt[W.rv];Object.assign(d,{role:m.role,team:m.team,desc:m.desc,img:m.img});
  const L=$('#layer');
  L.innerHTML=`<div class="reveal"><div><p class="mut">${esc(d.name)}</p><h2>نقش شما</h2><div class="rc" style="--tc:${TEAM[d.team][1]};border-width:2px"><img src="${portrait({name:d.role,team:d.team,img:d.img})}" alt=""><b>${esc(d.role)}</b><span class="n">${TEAM[d.team][0]}</span><span>${esc(d.desc||'')}</span></div><button class="btn p" id="mcl">بستن</button></div></div>`;
- $('#mcl').onclick=()=>{W.picked.push(i);W.rv++;L.innerHTML='';render();window.scrollTo(0,0)};
+ $('#mcl').onclick=()=>{const y=window.scrollY;W.picked.push(i);W.rv++;L.innerHTML='';render();window.scrollTo(0,y)};
 }
 function reveal(){
  const L=$('#layer');let done=false;
@@ -1369,10 +1381,10 @@ function playerCard(p,st){const s=st[p.id];return `<div class="row" style="flex-
 let hpTab='cafe';
 function vHostPlayers(){
  if(me()?.type!=='host')return needLogin();
- const h=H(),st=stats(),uniq=[...new Set([...S.games.filter(g=>g.hostId===h.id).flatMap(g=>g.players.map(p=>p.pid)).filter(Boolean),...(h.roster||[]),...S.players.filter(p=>(p.myHosts||[]).includes(h.id)).map(p=>p.id)])].filter(id=>pOf(id));
+ const h=H(),st=stats(),uniq=[...new Set([...S.games.filter(g=>g.hostId===h.id).flatMap(g=>g.players.map(p=>p.pid)).filter(Boolean),...(h.roster||[]),...S.players.filter(p=>(p.myHosts||[]).includes(h.id)||(h.cafeId&&p.myCafe===h.cafeId)).map(p=>p.id)])].filter(id=>pOf(id));
  return hostShell('host-players',`<div class="card"><h2>افزودن بازیکن با شناسه</h2><p class="mut small">بازیکن با ثبت‌نام رایگان شناسه می‌گیرد. با وارد کردن شناسه، اطلاعات مجاز او بدون ثبت دوباره بازیابی می‌شود.</p><form id="af" class="row"><input id="aid" placeholder="مثلاً Win0123456789" style="max-width:240px" aria-label="شناسه بازیکن"><button class="btn p">جستجو و افزودن</button></form><div id="ar"></div></div>
  <div class="card"><div class="gtabs" role="tablist"><button class="${hpTab==='cafe'?'on':''}" data-hpt="cafe" role="tab">${I('users')}بازیکنان من (${fa(uniq.length)})</button><button class="${hpTab==='top'?'on':''}" data-hpt="top" role="tab">${I('crown')}برترین‌های کشور</button></div>
- ${hpTab==='top'?`<p class="small mut">۱۰۰ بازیکن برتر وین‌شو بر اساس XP. برای دیدن صفحه‌ی هر بازیکن روی اسمش بزنید.</p>${rankTable(Object.values(st).filter(x=>x.games).sort((a,b)=>b.pts-a.pts||b.wins-a.wins||a.games-b.games).slice(0,100),1)}</div>`:`<p class="small mut" style="margin-top:0">برای دیدن صفحه‌ی هر بازیکن روی اسمش بزنید.</p><input id="q" placeholder="جستجو با نام یا شناسه" style="margin-bottom:10px" aria-label="جستجو"><div class="scroll"><table class="stack" id="pt"><thead><tr><th>بازیکن</th><th>شناسه</th><th class="n">بازی در کافه</th><th class="n">برد</th><th class="n">باخت</th><th class="n">امتیاز کافه</th><th class="n">امتیاز کل</th></tr></thead><tbody>${uniq.map(id=>{const s=st[id],c=s.cafes[h.cafe]||{games:0,wins:0,loss:0,pts:0};return `<tr data-q="${esc(pName(id)+' '+id)}"><td><a class="row plink" href="#u/${id}" style="flex-wrap:nowrap">${avatar(pOf(id),'r')}${esc(pName(id))}</a></td><td dir="ltr">${id}</td><td class="n">${fa(c.games)}</td><td class="n">${fa(c.wins)}</td><td class="n">${fa(c.loss)}</td><td class="n">${fa(c.pts)}</td><td class="n">${fa(s.pts)}</td></tr>`}).join('')}</tbody></table></div></div>`}`);
+ ${hpTab==='top'?`<p class="small mut">۱۰۰ بازیکن برتر وین‌شو بر اساس XP. برای دیدن صفحه‌ی هر بازیکن روی اسمش بزنید.</p>${rankTable(Object.values(st).filter(x=>x.games||x.pts).sort(rankSort).slice(0,100),1)}</div>`:`<p class="small mut" style="margin-top:0">برای دیدن صفحه‌ی هر بازیکن روی اسمش بزنید.</p><input id="q" placeholder="جستجو با نام یا شناسه" style="margin-bottom:10px" aria-label="جستجو"><div class="scroll"><table class="stack" id="pt"><thead><tr><th>بازیکن</th><th>شناسه</th><th class="n">بازی در کافه</th><th class="n">برد</th><th class="n">باخت</th><th class="n">امتیاز کافه</th><th class="n">امتیاز کل</th></tr></thead><tbody>${uniq.map(id=>{const s=st[id],c=s.cafes[h.cafe]||{games:0,wins:0,loss:0,pts:0};return `<tr data-q="${esc(pName(id)+' '+id)}"><td><a class="row plink" href="#u/${id}" style="flex-wrap:nowrap">${avatar(pOf(id),'r')}${esc(pName(id))}</a></td><td dir="ltr">${id}</td><td class="n">${fa(c.games)}</td><td class="n">${fa(c.wins)}</td><td class="n">${fa(c.loss)}</td><td class="n">${fa(c.pts)}</td><td class="n">${fa(s.pts)}</td></tr>`}).join('')}</tbody></table></div></div>`}`);
 }
 function bindHostPlayers(){
  $$('[data-hpt]').forEach(e=>e.onclick=()=>{hpTab=e.dataset.hpt;render()});

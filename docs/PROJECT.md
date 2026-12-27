@@ -253,3 +253,10 @@
 - The cafe owner can also add a host directly by name or Wing ID (linked at once), and remove a linked host.
 - The host can leave its cafe from settings (request with status `left`). A host can never set `cafeId` on its own account; the server only changes it through `cafeReq`.
 - Old games and points stay with the cafe they were recorded for.
+
+## Cafe invites, game setup and ranks (Dec 27 2026)
+- After every recorded game at a registered cafe, each registered player who is not a member of that cafe (`myCafe`) gets a pending invite (one per cafe until answered; asked again after the next game if declined). Yes moves the player to that cafe (`myCafe`), replacing any previous cafe.
+- Cafe members are listed for every host linked to that cafe (host players page, host dashboard top players).
+- Show-cards step: until the first mask is picked the host can go back to the players step; the live game is removed so the players are free again.
+- 30 minutes after a game starts every player in it is free automatically (client `freedAll`, server `FREE_AFTER_MS`); the "left the game" buttons are only shown before that.
+- Ranks: country rank and cafe rank use the same order (total XP, then wins, then fewer games). Cafe rank = place among the players whose cafe is that cafe (joined cafe, else the cafe with most games). So a cafe rank is never worse than the country rank. Player panel has two pages: #me-rank (country) and #me-rank-cafe.
