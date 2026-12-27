@@ -498,6 +498,73 @@ tr.isout td:first-child{color:var(--mut)}
 .vlink{color:var(--red);font-weight:700}
 .links .ls{display:none}@media (max-width:640px){.links .lf{display:none}.links .ls{display:inline}}
 
+
+/* ----- mobile screens ----- */
+html.mob.imm body{padding-bottom:0}
+html.mob.imm #mtab{display:none}
+.mhero{position:relative;overflow:hidden;margin:0 -12px;min-height:300px;display:flex;align-items:flex-end;background:#0b0506}
+.mhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 20%;opacity:.55}
+.mhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,4,5,.1),rgba(7,4,5,.55) 55%,#070405)}
+.mhero>div{position:relative;z-index:1;padding:0 16px 18px;width:100%}
+.mhero .ey{letter-spacing:5px;font-size:11px;color:#c9b3b6}
+.mhero h1{font-size:34px;line-height:1.15;margin:4px 0 2px}.mhero h1 span{color:var(--red)}
+.mhero p{margin:0 0 14px;color:#d9c9cb}
+.mgo{width:100%;min-height:52px!important;font-size:17px;border-radius:14px!important;justify-content:center}
+.mgo2{width:100%;min-height:44px!important;font-size:14px;justify-content:center;margin-top:8px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two2 .btn{min-height:50px;justify-content:center;font-size:16px}
+.msec{margin:18px 0 8px;display:flex;align-items:center;gap:8px}.msec h2{font-size:18px;margin:0}.msec a{margin-inline-start:auto;font-size:13px;color:var(--red)}
+.mrail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 6px;margin:0 -12px;padding-inline:12px;scroll-snap-type:x proximity}
+.mrail::-webkit-scrollbar{display:none}
+.mrail .st{flex:0 0 70px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;position:relative;scroll-snap-align:start}
+.mrail .st .av{width:62px;height:62px;border-radius:50%;object-fit:cover;font-size:24px;border:2px solid #3a1a20;box-shadow:0 0 0 2px #070405}
+.mrail .st.g1 .av{border-color:#f5b423}.mrail .st.g2 .av{border-color:#c9d2e0}.mrail .st.g3 .av{border-color:#cd7f3a}
+.mrail .st i{position:absolute;top:44px;inset-inline-start:6px;font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid #070405}
+.mrail .st b{font-size:11.5px;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrail .st small{font-size:10px;color:var(--mut);white-space:nowrap}
+.mapp{display:flex;align-items:center;gap:10px;margin:18px 0 6px;padding:14px;border-radius:16px;border:1px solid #5a1a22;background:linear-gradient(90deg,#2a0b10,#140709);font-weight:700}
+.mapp svg{width:26px;height:26px;color:var(--red)}.mapp span{margin-inline-start:auto;color:var(--red)}
+.mlive{display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#7a0d18,#2a070b);border:1px solid #c21b2c;color:#fff;box-shadow:0 8px 24px rgba(229,25,43,.25)}
+.mlive div{display:flex;flex-direction:column}.mlive b{font-size:17px}.mlive div span{font-size:12.5px;color:#f3d0d4}
+.mlive .go{margin-inline-start:auto;font-weight:800;background:#fff;color:#a30f1d;padding:8px 14px;border-radius:12px}
+.mqs h2{margin:0;font-size:20px}
+.mqr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -12px 4px;padding:2px 12px 4px;scroll-snap-type:x proximity}.mqr::-webkit-scrollbar{display:none}
+.mqr button{flex:0 0 92px;position:relative;border:2px solid transparent;border-radius:14px;overflow:hidden;padding:0;background:#1a0c0f;color:#fff;font:inherit;scroll-snap-align:start}
+.mqr button img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;opacity:.85}
+.mqr button span{position:absolute;inset-inline:0;bottom:0;padding:16px 4px 6px;background:linear-gradient(transparent,rgba(0,0,0,.9));font-weight:800;font-size:13px;text-align:center}
+.mqr button i{position:absolute;top:5px;inset-inline-start:5px;font-style:normal;font-size:9.5px;background:rgba(0,0,0,.7);padding:1px 6px;border-radius:6px}
+.mqr button.soon{opacity:.45}
+.mqr button.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(229,25,43,.35)}
+.mqr button.on::after{content:"✓";position:absolute;top:5px;inset-inline-end:5px;width:22px;height:22px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:13px;font-weight:900}
+.mqn{display:flex;align-items:center;justify-content:space-between;margin:10px 0 14px;padding:10px 12px;border-radius:14px;background:#1a0c0f;border:1px solid #2a1418}
+.mqn>span{font-weight:700}
+.stp{display:flex;align-items:center;gap:6px}.stp button{width:44px;height:44px;border-radius:12px;border:1px solid #4a1a22;background:#24100f;color:#fff;font-size:24px;line-height:1}
+.stp b{min-width:46px;text-align:center;font-size:24px;font-weight:900}
+.mtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.mtiles a,.mtiles div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:14px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);text-align:center}
+.mtiles b{font-size:20px;font-weight:900;line-height:1.2}.mtiles span{font-size:11px;color:var(--mut)}
+.mlist{display:flex;flex-direction:column}
+.mlist a,.mlist>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2a1418}
+.mlist a:last-child,.mlist>div:last-child{border-bottom:0}
+.mlist img.th{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.mlist .tx{flex:1;min-width:0;display:flex;flex-direction:column}.mlist .tx b{font-size:14.5px}.mlist .tx small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlist .xp{font-weight:800;font-size:13px;color:var(--green)}
+.mpf h1{font-size:21px;margin:0 0 4px}
+.mpf .av.big{width:76px;height:76px;border-radius:50%;font-size:30px;object-fit:cover;flex:none;border:2px solid var(--red)}
+.mpf .mid{font-size:12.5px;color:#d9c9cb;direction:ltr}
+.mpf .lvb{margin:14px 0 4px}
+.mpf .mgo{margin-top:14px}.mpf .mgo svg,.mpf .mgo .qr{width:22px;height:22px;background:#fff;border-radius:4px}
+.mstep{margin:0 0 12px}.mstep .row{justify-content:space-between}.mstep b{font-size:18px}.mstep .meter{margin-top:8px}
+html.mob .wzh{display:none}
+html.mob #scanN{width:100%;min-height:48px;justify-content:center;font-size:15px}
+html.mob .chips.wzn{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px}
+html.mob .chips.wzn::-webkit-scrollbar{display:none}
+html.mob .chips.wzn .chip{flex:none;min-height:40px}
+html.mob .scs.wzs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.mob .scs.wzs .sc p{display:none}html.mob .scs.wzs .sc h3{font-size:14px}
+html.mob .row:has(>#nx){position:sticky;bottom:0;z-index:6;margin:14px -12px -14px;padding:14px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#0d0608 30%);flex-wrap:nowrap}
+html.mob .row:has(>#nx) .btn{min-height:52px;justify-content:center}
+html.mob .row:has(>#nx) #nx{flex:1;font-size:16px}
+html.mob .steps{display:none}
 /* ===== mobile app UI (html.mob) ===== */
 html.mob{-webkit-tap-highlight-color:transparent}
 html.mob body{padding-bottom:calc(68px + env(safe-area-inset-bottom));font-size:15px}
@@ -1316,15 +1383,16 @@ function vNew(){
  if(!canRun(H()))return hostShell('host-new',`<div class="card"><h2>اشتراک شما فعال نیست</h2><p class="mut">${H().freeUsed!=null?'سه بازی رایگان شما تمام شده است. ':''}برای اجرای بازی، یکی از اشتراک‌ها را بخرید.</p><a class="btn p" href="#host-sub">تمدید اشتراک</a></div>`);
  if(!W)W=(S.live||{})[H().id]||newW();
  const L=[[1,'انتخاب سناریو'],[2,'تعداد و نام بازیکنان'],[4,'نمایش کارت‌ها'],[5,'جریان بازی'],[6,'ثبت نتیجه']];
- const steps=`<div class="steps">${L.map(([k,t],i)=>`<span class="${W.step===k?'on':W.step>k?'ok':''}">${fa(i+1)}. ${t}</span>`).join('')}</div>`;
+ const si=Math.max(0,L.findIndex(x=>x[0]===W.step)),msteps=`<div class="mstep"><div class="row"><b>${L[si][1]}</b><span class="mut small">مرحله ${fa(si+1)} از ${fa(L.length)}</span></div><div class="meter"><i style="width:${(si+1)/L.length*100}%"></i></div></div>`;
+ const steps=(MOB?msteps:'')+`<div class="steps">${L.map(([k,t],i)=>`<span class="${W.step===k?'on':W.step>k?'ok':''}">${fa(i+1)}. ${t}</span>`).join('')}</div>`;
  let b='';
- if(W.step===1)b=`<h2>سناریو را انتخاب کنید</h2><div class="scs">${S.scen.filter(s=>s.on).map(s=>`<button class="sc ${W.scen===s.id?'on':''}" data-sc="${s.id}"><img src="${IMG(s.thumb||s.img||'g_sc1')}" alt=""><div class="b"><h3>${esc(s.name)}</h3><p class="tiny mut" style="margin:0">${esc(s.desc)}</p></div>${W.scen===s.id?`<span class="ck">${I('check')}</span>`:''}</button>`).join('')}</div><p></p><button class="btn p" id="nx" ${W.scen?'':'disabled'}>ادامه</button>`;
+ if(W.step===1)b=`${MOB?'':'<h2>سناریو را انتخاب کنید</h2>'}<div class="scs wzs">${S.scen.filter(s=>s.on).map(s=>`<button class="sc ${W.scen===s.id?'on':''}" data-sc="${s.id}"><img src="${IMG(s.thumb||s.img||'g_sc1')}" alt=""><div class="b"><h3>${esc(s.name)}</h3><p class="tiny mut" style="margin:0">${esc(s.desc)}</p></div>${W.scen===s.id?`<span class="ck">${I('check')}</span>`:''}</button>`).join('')}</div>${MOB?`<p class="small" style="margin:14px 0 6px"><b>تعداد بازیکنان</b></p><div class="chips wzn">${[8,9,10,11,12,13,14,15].map(n=>`<button class="chip ${W.n===n?'on':''}" data-n="${n}">${fa(n)} نفر</button>`).join('')}</div>`:'<p></p>'}<div class="row"><button class="btn p" id="nx" ${W.scen?'':'disabled'}>ادامه</button></div>`;
  if(W.step===2){while(W.rows.length<W.n)W.rows.push({v:''});W.rows.length=W.n;
-  b=`<h2>تنظیمات بازی · سناریو ${esc(scOf(W.scen).name)}</h2><p class="mut small">برای هر بازیکن شناسه (مثل Win0123456789) یا شماره موبایلش را وارد کنید، یا QR او را از روی گوشی‌اش اسکن کنید تا بازی در کارنامه‌اش ثبت شود. برای مهمان فقط نام بنویسید. می‌توانید خانه‌ها را خالی بگذارید و مستقیم بازی را شروع کنید.</p><button class="btn o" id="scanN" type="button" style="margin-bottom:12px">${I('qr')||''}اسکن QR بازیکن</button>
-  <div class="chips" style="margin-bottom:14px">${[8,9,10,11,12,13,14,15].map(n=>`<button class="chip ${W.n===n?'on':''}" data-n="${n}">${fa(n)} نفر</button>`).join('')}</div>
+  b=`<h2>تنظیمات بازی · سناریو ${esc(scOf(W.scen).name)}</h2><p class="mut small wzh">برای هر بازیکن شناسه (مثل Win0123456789) یا شماره موبایلش را وارد کنید، یا QR او را از روی گوشی‌اش اسکن کنید تا بازی در کارنامه‌اش ثبت شود. برای مهمان فقط نام بنویسید. می‌توانید خانه‌ها را خالی بگذارید و مستقیم بازی را شروع کنید.</p><button class="btn o" id="scanN" type="button" style="margin-bottom:12px">${I('qr')||''}اسکن QR بازیکن</button>
+  ${MOB?'<p class="tiny mut" style="margin:0 0 10px">QR بازیکن را اسکن کنید یا شناسه/نام بنویسید. خانه‌ی خالی یعنی مهمان.</p>':''}<div class="chips wzn" style="margin-bottom:14px">${[8,9,10,11,12,13,14,15].map(n=>`<button class="chip ${W.n===n?'on':''}" data-n="${n}">${fa(n)} نفر</button>`).join('')}</div>
   ${W.rows.map((r,i)=>{const p=matchP(r.v);return `<div class="pl"><span class="k">${fa(i+1)}</span><input data-r="${i}" value="${esc(r.v)}" placeholder="شناسه یا نام بازیکن ${fa(i+1)}" list="plist" aria-label="بازیکن ${fa(i+1)}">${(()=>{const bz=p&&busyFor(p.id,H().id),bb=p&&blockedBy(p.id,H().id);return `<span class="small rl ${bz||bb?'bad':p?'':'mut'}">${bb?'⛔ '+esc(p.name)+' · شما را مسدود کرده':bz?'⛔ '+esc(p.name)+' · در بازی دیگری حضور دارد':p?'✓ '+esc(p.name):r.v?'مهمان':''}</span>`})()}<button class="btn s qsb" data-scan="${i}" type="button" title="اسکن QR" aria-label="اسکن QR بازیکن ${fa(i+1)}">${qrIcon}</button><button class="btn s" data-del="${i}" aria-label="پاک کردن">${I('x')}</button></div>`}).join('')}
   <datalist id="plist">${S.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</datalist>
-  <div class="row"><button class="btn" id="bk">بازگشت</button><button class="btn p" id="nx">${I('shuffle')} شروع بازی و نمایش کارت‌ها</button></div>`}
+  <div class="row"><button class="btn" id="bk">بازگشت</button><button class="btn p" id="nx">${I('shuffle')} ${MOB?'پخش کارت‌ها':'شروع بازی و نمایش کارت‌ها'}</button></div>`}
  if(W.step===4){const N=W.dealt.length,all=W.rv>=N,cur=W.dealt[W.rv];
   b=`<h2>نمایش کارت‌ها · سناریو ${esc(scOf(W.scen).name)}</h2>
   ${all?`<div class="mkdone">${I('check')}<b>همه‌ی بازیکنان نقش خود را دیدند.</b></div>`
@@ -1670,13 +1738,13 @@ function render(){
  if(window.__WS&&/^(demo-host|demo-player)$/.test(h)){location.replace('#home');return}  if(h==='demo-host'){const x=S.hosts.find(x=>x.phone==='09120000001')||S.hosts[0];S.session={type:'host',id:x.id,name:x.name};save();location.replace('#host');return}
  if(h==='demo-player'){const x=S.players[2]||S.players[0];S.session={type:'player',id:x.id,name:x.name};save();location.replace('#me');return}
  if(h.startsWith('u/'))v=vPub(decodeURIComponent(h.slice(2)));else if(h.startsWith('g/'))v=vHostPub(decodeURIComponent(h.slice(2)));else if(h==='news')v=vNews();else
- if(h==='home')v=vHome();else if(h==='scenarios')v=vScen();else if(h==='ranks'||h==='players')v=vRanks();else if(h==='hosts')v=vHostsRank();else if(h==='branches'||h==='cafes')v=vCafes();else if(h==='about')v=vAbout();else if(h==='app'){v=vApp();bind=bindApp}else if(h==='videos'){v=vVideos();bind=bindVideos}else if(h==='privacy'){v=vPrivacy()}
+ if(h==='home')v=MOB?vHomeM():vHome();else if(h==='scenarios')v=vScen();else if(h==='ranks'||h==='players')v=vRanks();else if(h==='hosts')v=vHostsRank();else if(h==='branches'||h==='cafes')v=vCafes();else if(h==='about')v=vAbout();else if(h==='app'){v=vApp();bind=bindApp}else if(h==='videos'){v=vVideos();bind=bindVideos}else if(h==='privacy'){v=vPrivacy()}
  else if(h==='contact'){v=vAbout();setTimeout(()=>$('#contact-box')?.scrollIntoView({behavior:'smooth'}),80)}
  else if(h==='signup-cafe'){auth={mode:'up',role:'c',step:1};history.replaceState(null,'','#signup');v=vLogin();bind=bindLogin}
  else if(h==='login'||h==='signup'){if(h==='signup'&&auth.mode!=='up')auth={mode:'up',role:auth.role||'p',step:1};if(h==='login'&&auth.mode==='up')auth={mode:'in',role:auth.role||'p',step:1};if(me()){location.hash=me().type==='host'?'host':me().type==='admin'?'admin':me().type==='cafe'?'cafe':'me';return}v=vLogin();bind=bindLogin}
  else if(h==='cafe'){v=vCafePanel();bind=bindCafePanel}
- else if(h==='me'||h.startsWith('me-')){v=vMe(h);bind=bindMe}
- else if(h==='host'){v=vHost();bind=bindHost}else if(h==='host-new'){v=vNew();bind=bindNew}else if(h==='host-scen'){v=vHostScen();bind=bindHostScen}else if(h==='host-players'){v=vHostPlayers();bind=bindHostPlayers}
+ else if(h==='me'||h.startsWith('me-')){v=MOB&&h==='me'?vMeM():vMe(h);bind=bindMe}
+ else if(h==='host'){if(MOB){v=vHostM();bind=bindHostM}else{v=vHost();bind=bindHost}}else if(h==='host-new'){v=vNew();bind=bindNew}else if(h==='host-scen'){v=vHostScen();bind=bindHostScen}else if(h==='host-players'){v=vHostPlayers();bind=bindHostPlayers}
  else if(h==='host-medals'){v=vHostMedals();bind=bindHostMedals}else if(h==='host-history'){v=vHistory();bind=bindHistory}else if(h==='host-reports'){v=vReports();bind=null}else if(h==='host-cafe'){v=vCafe();bind=bindCafe}else if(h==='host-sub'){v=vSub();bind=bindSub}else if(h==='host-settings'){v=vHostSettings();bind=bindHostSettings}else if(h==='host-support'){v=vSupport();bind=null}
  else if(h.startsWith('admin')){v=vAdmin(h);bind=bindAdmin}
  else v=vHome();
@@ -1723,6 +1791,7 @@ function mTabs(h){
  let bar=$('#mtab');if(!bar){bar=document.createElement('nav');bar.id='mtab';bar.setAttribute('aria-label','منوی اصلی');document.body.appendChild(bar)}
  let sh=$('#msheet');if(!sh){sh=document.createElement('div');sh.id='msheet';document.body.appendChild(sh)}
  sh.classList.remove('open');
+ document.documentElement.classList.toggle('imm',MOB&&h==='host-new'&&!!W&&W.step>=2);
  if(!MOB){bar.innerHTML='';return}
  const it=mItems(h),s=me(),onMore=it.more.some(x=>x.k===h)||(!it.P&&!it.pri.some(x=>x.k===h)&&h!=='home'&&!(s&&h===myPanelOf(s)));
  const alias={ranks:'players',branches:'cafes'};
@@ -1746,6 +1815,62 @@ function mSheet(h,it){
  sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sh.classList.remove('open')));
  const lo=$('#mlo');if(lo)lo.onclick=()=>{sh.classList.remove('open');logout()};
  $('#mdesk').onclick=()=>{LS.set('ws-ui','d');MOB=false;document.documentElement.classList.remove('mob');sh.classList.remove('open');render()};
+}
+
+function railM(items){return `<div class="mrail">${items.map(([o,href,sub],i)=>`<a class="st ${i<3?'g'+(i+1):''}" href="${href}">${avatar(o)}<i>${fa(i+1)}</i><b>${esc(o.name)}</b><small>${sub}</small></a>`).join('')}</div>`}
+function vHomeM(){
+ const s=me(),st=stats();
+ const topPl=S.players.map(p=>({p,x:st[p.id]})).filter(o=>o.x&&o.x.pts>0).sort((a,b)=>rankSort(a.x,b.x)).slice(0,12);
+ const topHo=S.hosts.filter(h=>h.active).map(h=>({h,n:S.games.filter(g=>g.hostId===h.id).length,r:+h.likes||0})).filter(x=>x.n).sort((a,b)=>b.n-a.n||b.r-a.r).slice(0,12);
+ const cta=s?.type==='host'?`<a class="btn p mgo" href="#host">${I('play')} شروع سریع بازی</a>`:s?.type==='player'?`<a class="btn p mgo" href="#me">${I('user')} پروفایل من</a>`:s?`<a class="btn p mgo" href="#${myPanelOf(s)}">پنل من</a>`:`<div class="two2"><a class="btn p" href="#signup">ثبت‌نام</a><a class="btn o" href="#login">ورود</a></div>`;
+ return `<div class="wrap"><section class="mhero"><img src="${IMG('hero')}?v=2" alt=""><div><div class="ey">WinShoo</div><h1>فراتر از <span>یک بازی</span></h1><p>تجربه‌ای متفاوت از مافیا</p>${cta}</div></section>
+ <div class="msec"><span style="color:var(--gold)">${I('trophy')}</span><h2>بهترین بازیکنان</h2><a href="#players">همه ›</a></div>${railM(topPl.map(o=>[o.p,'#u/'+o.p.id,fa(o.x.pts)+' XP']))}
+ <div class="msec"><span style="color:var(--gold)">${I('crown')}</span><h2>بهترین گرداننده‌ها</h2><a href="#hosts">همه ›</a></div>${railM(topHo.map(o=>[o.h,hLink(o.h),fa(o.n)+' بازی']))}
+ <div class="msec"><span class="red">${I('mask')}</span><h2>سناریوها</h2><a href="#scenarios">همه ›</a></div>
+ <div class="tl hsr">${[...S.scen.filter(x=>x.on&&!x.more),...S.scen.filter(x=>x.on&&x.more)].map(x=>scCard(x)).join('')}</div>
+ <a class="mapp" href="#app">${I('phone')}<div><b>اپلیکیشن وین‌شو</b><div class="tiny mut">نصب روی اندروید و آیفون</div></div><span>دانلود ›</span></a></div>`;
+}
+function vHostM(){
+ if(me()?.type!=='host')return needLogin();
+ const h=H(),gs=S.games.filter(g=>g.hostId===h.id).sort((a,b)=>b.date-a.date),lv=(S.live||{})[h.id],st=stats();
+ const used=[...new Set(gs.map(g=>g.scen))];
+ if(!vHostM.init){const u=used.map(scOf).find(x=>x&&x.on&&!x.soon);if(u)quick.scen=u.id;vHostM.init=1}
+ const rk=id=>{const i=used.indexOf(id);return i<0?99:i};
+ const sc=S.scen.filter(x=>x.on).sort((a,b)=>(!!a.soon-!!b.soon)||rk(a.id)-rk(b.id));
+ const ok=canRun(h),mc=monthCount(h.id),today=gs.filter(g=>new Date(g.date).toDateString()===new Date().toDateString()).length;
+ const sub=subOk(h)?`اشتراک فعال · ${fa(Math.max(0,Math.ceil((h.subEnd-Date.now())/DAY)))} روز`:freeLeft(h)>0?`${fa(freeLeft(h))} بازی رایگان مانده`:'اشتراک منقضی شده · تمدید';
+ const live=lv&&lv.step>=4?`<a class="mlive" href="#host-new"><span class="dot"></span><div><b>بازی در جریان</b><span>${esc(scOf(lv.scen)?.name||'')} · ${fa((lv.dealt||[]).length)} نفر · ${fa(Math.max(0,Math.floor((Date.now()-(lv.startedAt||Date.now()))/60000)))} دقیقه</span></div><span class="go">ادامه</span></a>`:'';
+ const start=live?'':`<div class="card mqs"><div class="row"><h2>شروع بازی</h2><span class="sp"></span><a class="tiny ${ok?'mut':'red'}" href="#host-sub">${sub}</a></div>
+  <div class="mqr" id="qsr">${sc.map(x=>`<button type="button" class="${quick.scen===x.id?'on':''} ${x.soon?'soon':''}" data-q="${x.id}"><img src="${IMG(x.thumb||x.img||'g_sc1')}" alt=""><span>${esc(x.name)}</span>${x.soon?'<i>به زودی</i>':''}</button>`).join('')}</div>
+  <div class="mqn"><span>تعداد بازیکنان</span><div class="stp"><button type="button" id="qnm" aria-label="یک نفر کمتر">−</button><b id="qnv">${fa(quick.n)}</b><button type="button" id="qnp" aria-label="یک نفر بیشتر">+</button></div></div>
+  <button class="btn p mgo" id="qs" type="button" ${ok?'':'disabled'}>${I('play')} شروع و ثبت بازیکنان</button>
+  <button class="btn o mgo2" id="qg" type="button" ${ok?'':'disabled'}>${I('shuffle')} پخش سریع کارت‌ها بدون ثبت نام</button>
+  ${ok?'':`<a class="btn p mgo2" href="#host-sub">خرید اشتراک</a>`}</div>`;
+ const pids=new Set(gs.flatMap(g=>g.players.map(p=>p.pid)).filter(Boolean)),mem=h.cafeId?S.players.filter(p=>p.myCafe===h.cafeId).map(p=>p.id):[];
+ const top=[...new Set([...pids,...mem])].filter(id=>st[id]&&st[id].pts).sort((a,b)=>rankSort(st[a],st[b])).slice(0,10);
+ const tiles=`<div class="mtiles"><a href="#host-history"><b>${fa(today)}</b><span>بازی امروز</span></a><a href="#host-reports"><b>${fa(mc)}</b><span>این ماه از ${fa(MAX_MONTH)}</span></a><a href="#host-history"><b>${fa(gs.length)}</b><span>کل بازی‌ها</span></a><a href="${hLink(h)}"><b>${fa(h.likes||0)}</b><span>امتیاز شما</span></a></div>`;
+ const recent=gs.length?`<div class="msec"><h2>آخرین بازی‌ها</h2><a href="#host-history">همه ›</a></div><div class="card mlist">${gs.slice(0,4).map(g=>{const x=scOf(g.scen)||{};return `<a href="#host-history"><img class="th" src="${IMG(x.thumb||x.img||'g_sc1')}" alt=""><span class="tx"><b>${esc(x.name||'')}</b><small>${jd(g.date)} · ${fa(g.players.length)} نفر</small></span><span class="tag ${g.winner==='mafia'?'m':'g'}">برد ${g.winner==='mafia'?'مافیا':'شهروند'}</span></a>`}).join('')}</div>`:'';
+ const tp=top.length?`<div class="msec"><h2>بازیکنان برتر ${h.cafeId?'کافه':'شما'}</h2><a href="#host-players">همه ›</a></div>${railM(top.map(id=>[pOf(id),'#u/'+id,fa(st[id].pts)+' XP']))}`:'';
+ return hostShell('host',live+start+tiles+recent+tp);
+}
+function bindHostM(){bindHost();
+ const nv=()=>{const e=$('#qnv');if(e)e.textContent=fa(quick.n)};
+ const m=$('#qnm');if(m)m.onclick=()=>{quick.n=Math.max(6,quick.n-1);nv()};
+ const p=$('#qnp');if(p)p.onclick=()=>{quick.n=Math.min(25,quick.n+1);nv()};
+ const qg=$('#qg');if(qg)qg.onclick=()=>{const h=H(),lv=(S.live||{})[h.id];if(lv){W=lv;location.hash='host-new';return}
+  if(monthCount(h.id)>=MAX_MONTH){toast('سقف '+fa(MAX_MONTH)+' بازی در این ماه پر شده است.');return}
+  W=newW();W.scen=quick.scen;W.n=quick.n;W.rows=Array.from({length:W.n},()=>({v:''}));deal();W.step=4;W.startedAt=Date.now();S.live=S.live||{};S.live[h.id]=W;save();location.hash='host-new'};
+}
+function vMeM(){
+ if(me()?.type!=='player')return needLogin();
+ const D=pData(),{s,p}=D,L=lvlOf(s.pts);
+ const head=`<div class="card mpf"><div class="row" style="flex-wrap:nowrap;gap:12px">${avatar(p,'big')}<div style="flex:1;min-width:0"><h1>${esc(p.name)}</h1><div class="row" style="gap:6px"><bdi class="mid">${p.id}</bdi><span class="lvl">سطح ${fa(L.lv)}</span></div><div class="tiny mut" style="margin-top:4px">${esc(D.home||p.city||'')}</div></div></div>
+ <div class="lvb"><i style="width:${L.pc}%"></i></div><div class="row tiny mut"><span>${fa(s.pts)} XP</span><span class="sp"></span><span>${L.max?'بالاترین سطح':fa(L.next)+' XP تا سطح '+fa(L.lv+1)}</span></div>
+ <button class="btn p mgo" id="myqr" type="button">${qrSvg(p.id,22)} QR من برای گرداننده</button></div>`;
+ const tiles=`<div class="mtiles"><a href="#me-rank"><b>${fa(D.nat)}</b><span>رتبه کشور</span></a><a href="#me-rank-cafe"><b>${D.cafeRank?fa(D.cafeRank):'—'}</b><span>رتبه کافه</span></a><a href="#me-games"><b>${fa(s.games)}</b><span>بازی</span></a><a href="#me-stats"><b>${fa(D.wp)}٪</b><span>برد</span></a></div>`;
+ const games=s.list.length?`<div class="msec"><h2>آخرین بازی‌ها</h2><a href="#me-games">همه ›</a></div><div class="card mlist">${s.list.slice(-5).reverse().map(x=>{const c=scOf(x.g.scen)||{};return `<div><img class="th" src="${IMG(c.thumb||c.img||'g_sc1')}" alt=""><span class="tx"><b>${esc(c.name||'')} · ${esc(x.pl.role||'')}</b><small>${esc(x.g.cafe||'')} · ${jd(x.g.date)}</small></span><span class="tag ${x.won?'g':'m'}">${x.won?'برد':'باخت'}</span><span class="xp">+${fa(x.d)}</span></div>`}).join('')}</div>`:`<div class="card"><p class="mut" style="margin:0">هنوز بازی‌ای ثبت نشده. QR خود را به گرداننده نشان دهید تا بازی‌ها در کارنامه‌تان ثبت شود.</p></div>`;
+ const md=`<div class="msec"><h2>مدال‌ها</h2><a href="#me-medals">همه ›</a></div><div class="card">${badgeGrid(D)}</div>`;
+ return playerShell('me',head+tiles+liveCards(p)+rateCards(p)+inviteCards(p)+games+md);
 }
 function MV(){if(!location.hash.startsWith('#mobile')||window.__WS)return false;const base=location.href.split('#')[0],t=location.hash.split('/')[1]||'home';
  const T=[['home','سایت اصلی'],['demo-host','پنل گرداننده'],['demo-player','پنل بازیکن'],['admin','پنل مدیر']];
