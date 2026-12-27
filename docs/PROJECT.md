@@ -261,3 +261,4 @@
 - 30 minutes after a game starts every player in it is free automatically (client `freedAll`, server `FREE_AFTER_MS`); the "left the game" buttons are only shown before that.
 - Ranks: country rank and cafe rank use the same order (total XP, then wins, then fewer games). Cafe rank = place among the players whose cafe is that cafe (joined cafe, else the cafe with most games). So a cafe rank is never worse than the country rank. Player panel has two pages: #me-rank (country) and #me-rank-cafe.
 - Rank lists (Dec 27): country list = every registered player (0 XP at the bottom), cafe list = every player whose cafe it is (members first of all). Cafe panel and cafes page show member counts (`myCafe`); counts refresh with the 8-second sync.
+- Simple role images (Dec 27): each scenario has optional `imgC` (شهروند ساده) and `imgM` (مافیا ساده), set in admin-scen; dealt simple roles (generated or listed by those names) use them unless the role has its own image.
