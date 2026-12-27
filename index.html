@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>وین‌شو WinShoo | پلتفرم بازی مافیا، سناریوها، گرداننده‌ها و رتبه‌بندی بازیکنان</title>
 <meta name="description" content="وین‌شو (WinShoo) پلتفرم بازی مافیا در ایران: سناریوهای مافیا مثل بازپرس، کاپو، نماینده و شاهنامه، اجرای بازی با گوشی برای گرداننده‌ها، پروفایل و مدال بازیکنان، رتبه‌بندی کشوری و کافه‌ها و تورنومنت‌های مافیا.">
 <meta name="keywords" content="وین شو, وین‌شو, winshoo, win shoo, مافیا, بازی مافیا, سناریو مافیا, گرداننده مافیا, کافه مافیا, تورنومنت مافیا, رتبه بندی مافیا">
@@ -497,6 +497,62 @@ tr.isout td:first-child{color:var(--mut)}
 .vcard.soon .vbox{background:linear-gradient(135deg,#2a0c11,#0c0607)}.vcard.soon .play{font-size:40px;color:#ffffff55}.vcard.soon .tag{position:absolute;top:10px;inset-inline-start:10px}
 .vlink{color:var(--red);font-weight:700}
 .links .ls{display:none}@media (max-width:640px){.links .lf{display:none}.links .ls{display:inline}}
+
+/* ===== mobile app UI (html.mob) ===== */
+html.mob{-webkit-tap-highlight-color:transparent}
+html.mob body{padding-bottom:calc(68px + env(safe-area-inset-bottom));font-size:15px}
+html.mob input,html.mob select,html.mob textarea{font-size:16px}
+html.mob header.top{padding-top:env(safe-area-inset-top);z-index:45;background:rgba(9,5,6,.94)}
+html.mob .nav.mt{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;height:54px;padding:0 10px;max-width:none}
+.mt .mtl,.mt .mtr{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:44px}
+.mt .mtr{justify-content:flex-end}
+.mt .mtt{flex:1;min-width:0;text-align:center;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .wm b{font-size:22px}
+.mt .ib{width:38px;height:38px;border-radius:11px}.mt .ib svg{width:20px;height:20px}
+.mt .mav .av,.mt .mav img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.mt .mbk{border:0;background:none;color:#fff;width:38px;height:38px;display:grid;place-items:center;border-radius:11px}
+.mt .mbk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mt .mlg{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--red);color:#fff;font-weight:700}
+#mtab{display:none}
+html.mob #mtab{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:46;height:calc(62px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);background:rgba(12,6,8,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);align-items:stretch}
+#mtab a,#mtab button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#9d8a8d;font:inherit;font-size:10.5px;font-weight:700;background:none;border:0;padding:0;position:relative;white-space:nowrap}
+#mtab svg{width:22px;height:22px}
+#mtab .on{color:#fff}#mtab .on svg{color:var(--red)}
+#mtab .on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
+#mtab .fab span.fi{width:52px;height:52px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ff2b3d,#b10f1e);color:#fff;box-shadow:0 6px 18px rgba(229,25,43,.45),0 0 0 4px #0c0608}
+#mtab .fab svg{color:#fff!important;width:26px;height:26px}#mtab .fab.on::before{display:none}
+#mtab .bd{position:absolute;top:6px;inset-inline-start:calc(50% + 4px);min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;display:grid;place-items:center;padding:0 4px}
+#msheet{position:fixed;inset:0;z-index:60;display:none}
+#msheet.open{display:block}
+#msheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+#msheet .pn{position:absolute;inset-inline:0;bottom:0;max-height:82vh;overflow:auto;background:#140a0d;border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:8px 14px calc(16px + env(safe-area-inset-bottom));animation:shup .18s ease-out}
+@keyframes shup{from{transform:translateY(40px);opacity:.4}}
+#msheet .hd{width:40px;height:4px;border-radius:2px;background:#4a2a30;margin:4px auto 12px}
+#msheet .who{display:flex;align-items:center;gap:10px;padding:4px 2px 12px;border-bottom:1px solid #2a1418;margin-bottom:10px}
+#msheet .who .av,#msheet .who img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+#msheet .gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#msheet .gr a,#msheet .gr button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;background:#1c0f12;border:1px solid #2a1418;color:#e9dcdd;font:inherit;font-size:11.5px;font-weight:700;text-align:center;line-height:1.35}
+#msheet .gr a.on{border-color:var(--red);color:#fff}
+#msheet .gr svg{width:24px;height:24px;color:var(--red)}
+#msheet h4{margin:16px 2px 8px;font-size:13px;color:var(--mut)}
+#msheet .lo{width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #5a1a22;background:#1a080b;color:#ff6b77;font:inherit;font-weight:800}
+html.mob .side,html.mob .backbar,html.mob #foot,html.mob .stg{display:none!important}
+html.mob .app{display:block;padding:12px 10px 20px}
+html.mob .appw{margin-top:-8px;padding:0 10px 20px}
+html.mob .app>.grid{gap:12px}
+html.mob .card{border-radius:16px;padding:14px 12px}
+html.mob .wrap{padding:0 12px}
+html.mob .hero .in{min-height:0;padding:22px 12px 16px}
+html.mob .hero h1{font-size:30px}
+html.mob .hero .ey{font-size:11px;letter-spacing:4px}
+html.mob .modal,html.mob .mdl{max-width:calc(100vw - 20px)}
+html.mob .btn{min-height:42px}
+html.mob .btn.s{min-height:34px}
+html.mob .tabs,html.mob .gtabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+html.mob .gtabs::-webkit-scrollbar{display:none}
+html.mob .gtabs a,html.mob .gtabs button{white-space:nowrap;padding:9px 10px}
+html.mob .mfoot{display:block;text-align:center;padding:18px 12px 8px;color:var(--mut);font-size:12px}
+.mfoot{display:none}
 </style>
 <script src="lib/qrcode.min.js"></script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -530,7 +586,7 @@ const portrait=r=>IMG(r.img||PORT[r.name]||(r.team==='mafia'?'r_mafia':r.team===
 const P_={
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',users:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 14c3 0 6 2 6 5"/>',
  shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
- play:'<path d="M8 5l11 7-11 7z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',bell:'<path d="M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4"/>',
+ play:'<path d="M8 5l11 7-11 7z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',bell:'<path d="M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
  pad:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 12h.01M18 14h.01"/>',mask:'<path d="M3 6c3 1 6 1 9 0 3 1 6 1 9 0 0 8-4 13-9 13S3 14 3 6z"/><path d="M8 11h2M14 11h2"/>',
  hist:'<path d="M3 12a9 9 0 109-9 9 9 0 00-7 3"/><path d="M3 3v4h4M12 7v5l3 2"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',idc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.5-2 3.5-3 5.5-3s4 1 5.5 3"/>',
@@ -1624,12 +1680,72 @@ function render(){
  else if(h==='host-medals'){v=vHostMedals();bind=bindHostMedals}else if(h==='host-history'){v=vHistory();bind=bindHistory}else if(h==='host-reports'){v=vReports();bind=null}else if(h==='host-cafe'){v=vCafe();bind=bindCafe}else if(h==='host-sub'){v=vSub();bind=bindSub}else if(h==='host-settings'){v=vHostSettings();bind=bindHostSettings}else if(h==='host-support'){v=vSupport();bind=null}
  else if(h.startsWith('admin')){v=vAdmin(h);bind=bindAdmin}
  else v=vHome();
- $('#nav').innerHTML=header(h);bindHeader();
+ {const nv=$('#nav');nv.className='nav'+(MOB?' mt':'');nv.innerHTML=MOB?'':header(h)}
  const BK=/^host(-|$)/.test(h)?['host','بازگشت به داشبورد']:/^me(-|$)/.test(h)?['me','بازگشت به پروفایل']:/^admin/.test(h)?['admin','بازگشت به نمای کلی']:['home','بازگشت به صفحه اصلی'];
  const inPanel=BK[0]!=='home',sp=me(),myPanel=sp?(sp.type==='host'?'host':sp.type==='admin'?'admin':sp.type==='cafe'?'cafe':'me'):null;
- const bb=h==='home'?'':`<div class="backbar"><button class="btn s" type="button" id="bkb">→ بازگشت</button>${h!==BK[0]?`<a class="btn o s" href="#${BK[0]}">${I('home')}${BK[1]}</a>`:''}${inPanel&&h===BK[0]?`<a class="btn o s" href="#home">${I('home')}صفحه اصلی سایت</a>`:''}${!inPanel&&myPanel&&h!==myPanel?`<a class="btn o s" href="#${myPanel}">${I('user')}پنل من</a>`:''}</div>`;
+ const bb=h==='home'||MOB?'':`<div class="backbar"><button class="btn s" type="button" id="bkb">→ بازگشت</button>${h!==BK[0]?`<a class="btn o s" href="#${BK[0]}">${I('home')}${BK[1]}</a>`:''}${inPanel&&h===BK[0]?`<a class="btn o s" href="#home">${I('home')}صفحه اصلی سایت</a>`:''}${!inPanel&&myPanel&&h!==myPanel?`<a class="btn o s" href="#${myPanel}">${I('user')}پنل من</a>`:''}</div>`;
  $('#app').innerHTML=(sp&&sp.asAdmin?`<div class="asbar"><span>شما به‌عنوان <b>مدیر کل</b> وارد پنل «${esc(sp.name||'')}» شده‌اید. تغییرات شما روی همین حساب ذخیره می‌شود.</span><button class="btn p s" type="button" id="asback">بازگشت به پنل مدیر</button></div>`:'')+bb+v;{const a=$('#asback');if(a)a.onclick=adminBack}{const k=$('#bkb');if(k)k.onclick=()=>{const H_=window._hs||[];H_.pop();const prev=H_.pop();location.hash=prev||BK[0]}}
- {window._hs=window._hs||[];if(window._hs[window._hs.length-1]!==h)window._hs.push(h);if(window._hs.length>50)window._hs.shift()}$('#foot').innerHTML=/^(host(-|$)|me(-|$)|admin)/.test(h)?'':footer();if(bind)bind();bindSide();dragRows();if(window.__WS&&window.wsAfterRender)wsAfterRender(h);
+ {window._hs=window._hs||[];if(window._hs[window._hs.length-1]!==h)window._hs.push(h);if(window._hs.length>50)window._hs.shift()}$('#foot').innerHTML=/^(host(-|$)|me(-|$)|admin)/.test(h)?'':footer();if(MOB){$('#nav').innerHTML=mHeader(h);if(h==='home'&&!$('#app .mfoot'))$('#app').insertAdjacentHTML('beforeend',`<div class="mfoot"><span class="wm"><b>Win<i>Shoo</i></b></span><div style="margin-top:6px">پلتفرم هوشمند مدیریت بازی مافیا · <a class="red" href="#privacy">حریم خصوصی</a></div></div>`)}bindHeader();mTabs(h);if(bind)bind();bindSide();dragRows();if(window.__WS&&window.wsAfterRender)wsAfterRender(h);
+}
+
+/* ---------- mobile app UI ---------- */
+const MQ=matchMedia('(max-width:820px)');
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+{const q=new URLSearchParams(location.search).get('ui');if(q==='m'||q==='d')LS.set('ws-ui',q);else if(q==='auto')LS.set('ws-ui',null)}
+const isMob=()=>{const o=LS.get('ws-ui');return o==='m'||(o!=='d'&&(MQ.matches||/WinShooApp/.test(navigator.userAgent)))};
+let MOB=isMob();document.documentElement.classList.toggle('mob',MOB);
+MQ.addEventListener?.('change',()=>{const n=isMob();if(n!==MOB){MOB=n;document.documentElement.classList.toggle('mob',MOB);if($('#app'))render()}});
+const MSITE=[['home','home','خانه'],['scenarios','mask','سناریوها'],['players','trophy','رتبه‌ها'],['cafes','idc','کافه‌ها']];
+const MSMORE=[['hosts','crown','گردانندگان برتر'],['news','bell','اخبار'],['app','phone','دانلود اپ'],['videos','play','ویدیو آموزشی'],['contact','head','تماس با ما'],['privacy','shield','حریم خصوصی']];
+const MPRI={me:['me','me-games','me-rank','me-medals'],host:['host','host-players','host-new','host-history'],admin:['admin','admin-subs','admin-hosts','admin-players']};
+const MTIT={scenarios:'سناریوهای بازی',players:'رتبه‌بندی بازیکنان',ranks:'رتبه‌بندی بازیکنان',hosts:'رتبه‌بندی گردانندگان',cafes:'کافه‌ها',branches:'کافه‌ها',app:'دانلود اپلیکیشن',videos:'ویدیوهای آموزشی',contact:'تماس با ما',about:'درباره‌ی وین‌شو',privacy:'حریم خصوصی',login:'ورود',signup:'ثبت‌نام',news:'اخبار و رویدادها',cafe:'پنل کافه'};
+const BKI='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+function myPanelOf(s){return s?(s.type==='host'?'host':s.type==='admin'?'admin':s.type==='cafe'?'cafe':'me'):null}
+function mPanel(h){return /^host(-|$)/.test(h)?'host':/^me(-|$)/.test(h)?'me':/^admin/.test(h)&&me()?.type==='admin'?'admin':null}
+function mSide(){return $$('#app .side a').map(a=>({k:a.getAttribute('href').slice(1),ic:a.querySelector('svg')?.outerHTML||'',t:(a.querySelector('.lbl')?.textContent||a.title||'').trim(),on:a.classList.contains('on')}))}
+function mItems(h){
+ const P=mPanel(h);
+ if(P){const side=mSide(),pri=MPRI[P].map(k=>side.find(x=>x.k===k)).filter(Boolean);return {P,pri,more:side.filter(x=>!pri.includes(x))}}
+ return {P:null,pri:MSITE.map(([k,i,t])=>({k,ic:I(i),t})),more:MSMORE.map(([k,i,t])=>({k,ic:I(i),t}))};
+}
+function mHeader(h){
+ const s=me(),it=mItems(h),roots=['home',...it.pri.map(x=>x.k)],root=roots.includes(h);
+ const who=s?.type==='host'?H():s?.type==='player'?pOf(s.id):s?.type==='cafe'?(S.cafes||[]).find(c=>c.id===s.id):null;
+ const nCount=(S.notif||[]).filter(n=>n.to===s?.id&&!n.read).length;
+ const sideOn=it.P?mSide().find(x=>x.on):null;
+ const title=h==='home'?'':sideOn?sideOn.t:h.startsWith('u/')?'پروفایل بازیکن':h.startsWith('g/')?'پروفایل گرداننده':MTIT[h]||'';
+ const logo=`<a class="logo" href="#home" aria-label="WinShoo"><span class="wm"><b>Win<i>Shoo</i></b></span></a>`;
+ const start=root?(title?'':logo):`<button class="mbk" type="button" id="bkb" aria-label="بازگشت">${BKI}</button>`;
+ const end=s?`${s.type==='player'?`<button class="ib" id="psb" aria-label="جستجوی بازیکن">${I('search')}</button>`:''}${s.type!=='admin'?`<button class="ib" id="bell" aria-label="اعلان‌ها">${I('bell')}${nCount?`<span class="dot">${fa(nCount)}</span>`:''}</button>`:''}${!it.P&&who?`<a class="mav" href="#${myPanelOf(s)}" aria-label="پنل من">${avatar(who)}</a>`:''}`:(h==='login'||h==='signup'?'':`<a class="mlg" href="#login">ورود</a>`);
+ return `<div class="mtl">${start}</div><div class="mtt">${title?esc(title):(root?'':logo)}</div><div class="mtr">${end}</div>`;
+}
+function mTabs(h){
+ let bar=$('#mtab');if(!bar){bar=document.createElement('nav');bar.id='mtab';bar.setAttribute('aria-label','منوی اصلی');document.body.appendChild(bar)}
+ let sh=$('#msheet');if(!sh){sh=document.createElement('div');sh.id='msheet';document.body.appendChild(sh)}
+ sh.classList.remove('open');
+ if(!MOB){bar.innerHTML='';return}
+ const it=mItems(h),s=me(),onMore=it.more.some(x=>x.k===h)||(!it.P&&!it.pri.some(x=>x.k===h)&&h!=='home'&&!(s&&h===myPanelOf(s)));
+ const alias={ranks:'players',branches:'cafes'};
+ const tab=x=>{const on=x.k===h||alias[h]===x.k;if(x.k==='host-new')return `<a href="#host-new" class="fab ${on?'on':''}"><span class="fi">${x.ic}</span>${esc(x.t.replace('اجرای بازی جدید','بازی جدید'))}</a>`;return `<a href="#${x.k}" class="${on?'on':''}">${x.ic}<span>${esc(short(x.t))}</span></a>`};
+ bar.innerHTML=it.pri.map(tab).join('')+`<button type="button" id="mmore" class="${onMore?'on':''}">${I('menu')}<span>بیشتر</span></button>`;
+ $('#mmore').onclick=()=>mSheet(h,it);
+}
+function short(t){return ({'آمار و عملکرد':'آمار','بازی‌های من':'بازی‌ها','مدال‌ها و افتخارات':'مدال‌ها','رتبه‌بندی':'رتبه','مدیریت بازیکنان':'بازیکنان','تاریخچه بازی‌ها':'تاریخچه','داشبورد':'داشبورد','نمای کلی':'نمای کلی','گردانندگان':'گرداننده‌ها','بازیکنان':'بازیکنان'})[t]||t.replace(/\s*\(.*\)$/,'').split(' ').slice(0,2).join(' ')}
+function mSheet(h,it){
+ const sh=$('#msheet'),s=me(),mp=myPanelOf(s);
+ const who=s?.type==='host'?H():s?.type==='player'?pOf(s.id):s?.type==='cafe'?(S.cafes||[]).find(c=>c.id===s.id):null;
+ const cell=x=>`<a href="#${x.k}" class="${x.k===h?'on':''}">${x.ic}<span>${esc(x.t)}</span></a>`;
+ const site=MSITE.concat(MSMORE).map(([k,i,t])=>({k,ic:I(i),t}));
+ sh.innerHTML=`<div class="bg"></div><div class="pn" role="dialog" aria-label="منو"><div class="hd"></div>
+ ${s?`<div class="who">${who?avatar(who):`<span class="ib">${I('shield')}</span>`}<div><b>${esc(who?.name||s.name||'مدیر کل')}</b><div class="tiny mut">${s.type==='host'?'گرداننده':s.type==='player'?esc(s.id):s.type==='cafe'?'کافه':'مدیر کل'}</div></div><span class="sp"></span>${!it.P&&mp?`<a class="btn p s" href="#${mp}">پنل من</a>`:''}</div>`:`<div class="row" style="gap:8px;margin-bottom:12px"><a class="btn p" style="flex:1" href="#signup">ثبت‌نام</a><a class="btn o" style="flex:1" href="#login">ورود</a></div>`}
+ ${it.P?`<h4>بخش‌های پنل</h4><div class="gr">${it.more.map(cell).join('')}</div><h4>سایت وین‌شو</h4><div class="gr">${site.slice(0,4).map(cell).join('')}</div>`:`<div class="gr">${it.more.map(cell).join('')}</div>`}
+ ${s?'<button class="lo" type="button" id="mlo">خروج از حساب</button>':''}
+ <p class="tiny mut" style="text-align:center;margin:12px 0 0"><button type="button" id="mdesk" style="background:none;border:0;color:var(--mut);font:inherit;text-decoration:underline">نمایش نسخه‌ی کامپیوتر</button></p></div>`;
+ sh.classList.add('open');
+ sh.querySelector('.bg').onclick=()=>sh.classList.remove('open');
+ sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>sh.classList.remove('open')));
+ const lo=$('#mlo');if(lo)lo.onclick=()=>{sh.classList.remove('open');logout()};
+ $('#mdesk').onclick=()=>{LS.set('ws-ui','d');MOB=false;document.documentElement.classList.remove('mob');sh.classList.remove('open');render()};
 }
 function MV(){if(!location.hash.startsWith('#mobile')||window.__WS)return false;const base=location.href.split('#')[0],t=location.hash.split('/')[1]||'home';
  const T=[['home','سایت اصلی'],['demo-host','پنل گرداننده'],['demo-player','پنل بازیکن'],['admin','پنل مدیر']];
