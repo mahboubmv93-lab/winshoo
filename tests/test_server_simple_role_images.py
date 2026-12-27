@@ -21,13 +21,15 @@ with sync_playwright() as p:
     a = ctx(); a.goto(U + '#admin'); w(a, 900); a.fill('#apw', 'TestAdmin-123'); a.click('#adf button'); w(a, 1500)
     a.goto(U + '#admin-scen'); w(a, 900)
     sc = st(a)['state']['scen']; si = next(i for i, s in enumerate(sc) if s['id'] == 'bazpors')
-    chk(a.locator(f'[data-simg="{si}:C"]').count() == 1 and a.locator(f'[data-simg="{si}:M"]').count() == 1, 'admin sees simple citizen and simple mafia image slots')
-    a.set_input_files(f'[data-simg="{si}:C"]', '/tmp/lt/red.jpg'); w(a, 900); a.click('.cropov [data-k=ok]'); w(a, 1500)
-    a.set_input_files(f'[data-simg="{si}:M"]', '/tmp/lt/blue.jpg'); w(a, 900); a.click('.cropov [data-k=ok]'); w(a, 2500)
+    chk(a.locator(f'[data-sred="{si}:C"]').count() == 1 and a.locator(f'[data-sred="{si}:M"]').count() == 1, 'simple citizen and simple mafia are rows in the bazpors role table')
+    rows = a.evaluate("__WSB.S.scen.map((s,i)=>[s.id,document.querySelectorAll(`[data-sred^='${i}:']`).length])"); print('rows per scenario', rows)
+    def edit(k, img):
+        a.click(f'[data-sred="{si}:{k}"]'); w(a, 500); a.set_input_files('#srei', img); w(a, 900); a.click('.cropov [data-k=ok]'); w(a, 1500); a.click('#sref button.p'); w(a, 2000)
+    edit('C', '/tmp/lt/red.jpg'); edit('M', '/tmp/lt/blue.jpg')
     s2 = next(s for s in st(a)['state']['scen'] if s['id'] == 'bazpors')
     chk(str(s2.get('imgC', '')).startswith('/u/') and str(s2.get('imgM', '')).startswith('/u/') and s2['imgC'] != s2['imgM'], 'both images saved on the server')
     a.reload(); w(a, 1200); a.goto(U + '#admin-scen'); w(a, 900)
-    chk(a.locator(f'[data-simgx="{si}:C"]').count() == 1, 'saved image shows after reload with a remove button')
+    chk(s2['imgC'] in a.locator(f'tr:has([data-sred="{si}:C"]) img').get_attribute('src'), 'saved image shows in the role row after reload')
     # host deals bazpors for 10 and 15 players: simple roles carry the images
     hp = ctx(); hp.goto(U + '#signup'); w(hp, 900); hp.click('[data-role=h]'); w(hp, 200)
     hp.fill('#g1', 'سارا کارت‌بین'); hp.fill('#g2', f'0912{R}{random.randint(100,999)}'); hp.fill('#g3', 'تهران'); hp.fill('#g6', 'pass1234'); hp.fill('#g7', 'pass1234')
@@ -43,7 +45,7 @@ with sync_playwright() as p:
     o = hp.evaluate("""()=>{const sc=__WSB.S.scen.find(x=>x.id==='capo');return dealRoles(sc,Array.from({length:12},(_,i)=>({name:'p'+i}))).map(x=>x.img||'')}""")
     chk(s2['imgC'] not in o and s2['imgM'] not in o, 'other scenarios keep default images')
     # remove
-    a.click(f'[data-simgx="{si}:M"]'); w(a, 2500)
+    a.click(f'[data-sred="{si}:M"]'); w(a, 500); a.click('#srec'); a.click('#sref button.p'); w(a, 2500)
     s3 = next(s for s in st(a)['state']['scen'] if s['id'] == 'bazpors')
     chk(not s3.get('imgM') and s3.get('imgC'), 'remove brings back the default mafia image only')
     print('PAGE ERRORS', errs)
