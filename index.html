@@ -1270,9 +1270,9 @@ function bindHost(){bindRanges();
  $$('[data-q]').forEach(b=>b.onclick=()=>{const qs_=scOf(b.dataset.q);if(qs_&&qs_.soon){modal(`<h2>سناريو ${esc(qs_.name)}</h2><p class="mut">این سناریو به زودی در وین‌شو اجرا می‌شود.</p>`.replace('سناريو','سناریو'));return}quick.scen=b.dataset.q;$$('[data-q]').forEach(x=>x.classList.toggle('on',x===b))});
  const qr=$('#qsr');if(qr){$$('[data-qsc]').forEach(b=>b.onclick=()=>qr.scrollBy({left:+b.dataset.qsc*Math.max(160,qr.clientWidth*.75)}));const on=qr.querySelector('.sc.on');if(on){const a=on.getBoundingClientRect(),r=qr.getBoundingClientRect();if(a.left<r.left||a.right>r.right)qr.scrollLeft+=a.left-r.left-8}}
  $$('[data-qn]').forEach(b=>b.onclick=()=>{quick.n=+b.dataset.qn;render()});
- const qs=$('#qs');if(qs)qs.onclick=()=>{const lv=(S.live||{})[H().id];if(lv){W=lv;toast('یک بازی در جریان دارید. اول آن را تمام یا لغو کنید.');location.hash='host-new';return}W=newW();W.scen=quick.scen;W.n=quick.n;W.step=2;location.hash='host-new'};
+ const qs=$('#qs');if(qs)qs.onclick=()=>{const lv=(S.live||{})[H().id];if(lv&&!(lv.step>=4&&lv.dealt&&lv.dealt.length)){delete S.live[H().id];save()}else if(lv){W=lv;toast('یک بازی در جریان دارید. اول آن را تمام یا لغو کنید.');location.hash='host-new';return}W=newW();W.scen=quick.scen;W.n=quick.n;W.step=2;location.hash='host-new'};
 }
-let W=null;window.__WSB={get S(){return S},get W(){return W},set W(v){W=v},render:()=>render(),toast:t=>toast(t),save:()=>save(),set auth(v){auth=v}};
+let W=null;window.__WSB={get S(){return S},get W(){return W},set W(v){W=v},liveRejected(){const hid=S.session&&S.session.id;if(S.live&&hid&&S.live[hid]&&S.live[hid]===W)delete S.live[hid];if(W&&W.step>=4){W.step=2;delete W.startedAt;delete W.dealt;W.picked=[];W.rv=0;W.masks=[]}},render:()=>render(),toast:t=>toast(t),save:()=>save(),set auth(v){auth=v}};
 const newW=()=>({step:1,scen:null,n:12,rows:[],dealt:null,rv:0,shown:false,warns:{},winner:'',med:{},notes:''});
 const matchP=v=>{v=en(v).trim().replace('#','');return v?S.players.find(p=>sameId(p.id,v))||S.players.find(p=>p.phone===v):null};
 function vNew(){
@@ -1315,7 +1315,7 @@ function vNew(){
   ${ok?`<div class="row" style="margin-top:10px;align-items:center"><span>مدال «${HMED.find(m=>m[0]===ok)[1]}» به:</span>${ppick('opl',ov,ord)}<button type="button" class="btn s" id="orm">حذف مدال</button></div>${W.pk==='opl'?plist('opl',ov,ord):''}`:''}`})()}
   </div>
   <label>توضیحات گرداننده<textarea id="nt" rows="3">${esc(W.notes)}</textarea></label><button class="btn p" id="fin">ذخیره در کارنامه‌ی بازیکنان</button></div>`}
- const cg=W.step>=4?`<div class="livebar"><span><span class="dot"></span>بازی در جریان · ${esc(scOf(W.scen).name)}</span><button class="btn s" id="cg">لغو بازی</button></div>`:'';
+ const cg=W.step>=4||(S.live||{})[H().id]?`<div class="livebar"><span><span class="dot"></span>بازی در جریان · ${esc((scOf(W.scen)||{}).name||'')}</span><button class="btn s" id="cg">لغو بازی</button></div>`:'';
  return hostShell('host-new',steps+cg+`<div class="card">${b}</div>`);
 }
 function ppick(id,v,ord){const d=v!=null&&W.dealt[v];return `<button type="button" class="ppk ${W.pk===id?'on':''}" data-pk="${id}" aria-expanded="${W.pk===id}">${d?`<b>${esc(d.name)}</b> <span class="tiny mut">${esc(d.role)}</span>`:'<span class="mut">انتخاب بازیکن</span>'}<span class="ppa">▾</span></button>`}

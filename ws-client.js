@@ -112,6 +112,9 @@
         console.warn('rejected', r.rejected);
         const why = r.rejected.map(x => x.why);
         say(why.includes('player busy') ? 'یکی از بازیکنان در بازی دیگری است.' : why.includes('30 minutes') ? 'ثبت نتیجه زودتر از ۳۰ دقیقه بعد از شروع بازی ممکن نیست.' : why.includes('subscription') ? 'اشتراک شما فعال نیست.' : why.includes('monthly cap') ? 'سقف بازی‌های این ماه پر شده است.' : 'بخشی از تغییرات ذخیره نشد. صفحه به‌روز شد.');
+        // the server refused to start this host's game: go back to the players step instead of keeping a game that exists only here
+        const sess = B().S.session;
+        if (sess && r.rejected.some(x => x.c === 'live' && x.k === sess.id)) try { B().liveRejected(); } catch (e) { }
         const j = await fetchState(true); adopt(j, true);
       } else if (r.corrected) { const j = await fetchState(true); adopt(j, safeToRender()); }
     } catch (e) {
