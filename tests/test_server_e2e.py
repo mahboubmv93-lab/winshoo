@@ -139,15 +139,12 @@ with sync_playwright() as p:
     # player panel updates by polling without reload
     pg0 = next(pg for pg, pid in players if pid == p0)
     pg0.goto(U + '#me'); wait(pg0, 9500)
-    chk(pg0.locator('[data-rate][data-ok="1"]').count() >= 1, 'player sees rating card (polling)')
-    pg0.locator('[data-rate][data-ok="1"]').first.click(); wait(pg0, 1500)
+    chk(pg0.locator('[data-rate]').count() == 0, 'player panel has no host rating card any more')
     hst = api_state(hp); host = next(x for x in hst['state']['hosts'] if x['id'] == hid)
-    chk(host.get('likes') == 1, f"host got 1 like (got {host.get('likes')})")
-    cst = api_state(cf); cafe2 = next(x for x in cst['state']['cafes'] if x['id'] == cafe['id'])
-    chk(cafe2.get('likes') == 1, f"cafe got 1 like (got {cafe2.get('likes')})")
-    # same rating cannot be used twice
+    chk(not host.get('likes'), 'host has no player rating')
+    # a player cannot add likes to a host
     pg0.evaluate(f"(()=>{{const B=window.__WSB,S=B.S;const h=S.hosts.find(x=>x.id==='{hid}');h.likes=(h.likes||0)+5;B.save()}})()"); wait(pg0, 1500)
-    hst = api_state(hp); chk(next(x for x in hst['state']['hosts'] if x['id'] == hid).get('likes') == 1, 'extra likes rejected')
+    hst = api_state(hp); chk(not next(x for x in hst['state']['hosts'] if x['id'] == hid).get('likes'), 'player likes rejected')
 
     # cafe invite: answer yes -> player joins the host's cafe
     n_inv = pg0.locator('[data-inv][data-ans="1"]').count()

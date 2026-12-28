@@ -9,7 +9,7 @@ const ACCOUNTS = { player: 'players', host: 'hosts', cafe: 'cafes' };
 const PRIVATE = ['pw', 'phone', 'email', 'consent'];        // never shown to other users
 const PROTECTED = {                                          // only the admin may change these
   players: ['id', 'banned', 'joined'],
-  hosts: ['id', 'uid', 'freeUsed', 'subEnd', 'active', 'banned', 'joined', 'likes', 'rating'],
+  hosts: ['id', 'uid', 'freeUsed', 'subEnd', 'active', 'banned', 'joined', 'likes', 'rating', 'xpBonus'],
   cafes: ['id', 'uid', 'banned', 'joined', 'likes', 'approved'],
 };
 const MIN_GAME_MS = (process.env.MIN_GAME_MINUTES != null ? +process.env.MIN_GAME_MINUTES : 30) * 60e3, MAX_MONTH = 300, FREE_GAMES = 3;
@@ -196,7 +196,7 @@ function apply(S, who, ops, tools) {
         else { y.cafeId = me; y.cafe = cf.name; y.personal = false; y.city = cf.city || old.city; }
         put(y); continue;
       }
-      const okKeys = c === 'hosts' ? ['likes', 'roster'] : c === 'cafes' ? ['likes'] : [];
+      const okKeys = c === 'hosts' ? ['roster'] : [];   // player ratings of hosts were removed (Dec 28)
       if (who.type !== 'player' || diff.some(f => !okKeys.includes(f))) { no(op, 'not your account'); continue; }
       const y = clone(old);
       if (diff.includes('likes')) {

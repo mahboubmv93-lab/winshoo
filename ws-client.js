@@ -65,7 +65,7 @@
     const a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button') return false;
     const L = document.getElementById('layer'); if (L && L.innerHTML.trim()) return false;
-    if (/^#host-new/.test(location.hash)) return false;
+    if (/^#host-(new|live)/.test(location.hash)) return false;
     return true;
   }
   /** Put fresh server data into the page's `S`, keeping a host's own running game. */

@@ -139,8 +139,8 @@ with sync_playwright() as p:
     chk('۵۷۰' in t or '570' in t, 'public profile shows 500 + 70 XP')
     pv.context.close()
     ad.goto(U + '#admin-hosts'); w(ad, 800)
-    ad.click(f'[data-hlk="{hosts[0]["id"]}"]'); w(ad, 300); ad.fill('#hl1', '3'); ad.click('#hlf button'); w(ad, 1200)
-    hh = next(x for x in st(ad)['state']['hosts'] if x['id'] == hosts[0]['id']); chk(hh.get('likes') == 3, 'admin gave host 3 points')
+    ad.click(f'[data-hlk="{hosts[0]["id"]}"]'); w(ad, 300); ad.fill('#hl1', '150'); ad.click('#hlf button'); w(ad, 1200)
+    hh = next(x for x in st(ad)['state']['hosts'] if x['id'] == hosts[0]['id']); chk(hh.get('xpBonus') == 150, 'admin gave host 150 XP')
     # ---------- admin opens other panels ----------
     for t_, id_, home in [('player', pid, '#me'), ('host', hosts[0]['id'], '#host'), ('cafe', cafe['id'], '#cafe')]:
         page = {'player': '#admin-players', 'host': '#admin-hosts', 'cafe': '#admin-cafes'}[t_]
