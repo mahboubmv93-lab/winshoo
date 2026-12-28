@@ -441,6 +441,11 @@ table.stack.gpl .row{gap:6px;flex-wrap:nowrap}
 table.stack.gpl .btn.s{min-width:34px;height:32px;padding:0 8px}
 }
 .awbest{border-color:#6b4a14!important}
+.ppk{display:flex;align-items:center;gap:6px;min-height:40px;min-width:170px;max-width:100%;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:#120a0c;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.ppk.on{border-color:var(--red)}.ppk .ppa{margin-inline-start:auto;opacity:.7}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#0c0607}
+.ppo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:10px;border:1px solid #3a1419;background:#140a0c;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.ppo.on{border-color:var(--red);background:#2a0a10}.ppo.clr{align-items:center;justify-content:center;color:var(--mut)}
 .omg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .om{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid #3a1419;background:#100608;color:inherit;font:inherit;cursor:pointer;text-align:center}
 .om img{width:52px;height:52px;object-fit:cover;border-radius:50%}
@@ -1261,7 +1266,7 @@ const matchP=v=>{v=en(v).trim().replace('#','');return v?S.players.find(p=>sameI
 function vNew(){
  if(me()?.type!=='host')return needLogin();
  if(!canRun(H()))return hostShell('host-new',`<div class="card"><h2>اشتراک شما فعال نیست</h2><p class="mut">${H().freeUsed!=null?'سه بازی رایگان شما تمام شده است. ':''}برای اجرای بازی، یکی از اشتراک‌ها را بخرید.</p><a class="btn p" href="#host-sub">تمدید اشتراک</a></div>`);
- if(!W)W=(S.live||{})[H().id]||newW();
+ if(!W)W=(S.live||{})[H().id]||newW();if(W.step>6||W.step===3)W.step=W.step===3?4:6;
  const L=[[1,'انتخاب سناریو'],[2,'تعداد و نام بازیکنان'],[4,'نمایش کارت‌ها'],[5,'جریان بازی'],[6,'ثبت نتیجه']];
  const steps=`<div class="steps">${L.map(([k,t],i)=>`<span class="${W.step===k?'on':W.step>k?'ok':''}">${fa(i+1)}. ${t}</span>`).join('')}</div>`;
  let b='';
@@ -1292,15 +1297,18 @@ function vNew(){
   b=`<h2>ثبت نتیجه</h2>${anyPt?`<div class="ptrank"><b>امتیازهای شما در این بازی</b><span class="tiny mut">فقط برای کمک به شما در اهدای مدال؛ ثبت نمی‌شود.</span><ol>${ord.filter(i=>W.pts[i]).map(i=>`<li><span>${esc(W.dealt[i].name)} <span class="tiny mut">${esc(W.dealt[i].role)}</span></span><b>${fa(W.pts[i])}</b></li>`).join('')}</ol></div>`:''}<div class="grid"><div><b>تیم برنده</b><div class="chips" style="margin-top:6px"><button class="chip ${W.winner==='mafia'?'on':''}" data-win="mafia">برد مافیا</button><button class="chip ${W.winner==='city'?'on':''}" data-win="city">برد شهروند</button>${W.dealt.some(d=>d.team==='indep')?`<button class="chip ${W.winner==='indep'?'on':''}" data-win="indep">برد مستقل</button>`:''}</div></div>
   <div><b>اهدای مدال</b>
   ${(()=>{const [bk,bt,bi]=HMED.find(m=>m[0]==='best');const bv=(W.med.best||[])[0];const ok=Object.keys(W.med).find(k=>k!=='best');const ov=ok!=null?(W.med[ok]||[])[0]:null;
-  return `<div class="aw awbest"><img src="${IMG(bi)}" alt=""><div class="sp"><b>${bt}</b> <span class="tiny mut">${fa(mxp('best'))} XP</span></div><select class="sel" data-am="best" aria-label="بهترین بازیکن"><option value="">انتخاب بازیکن</option>${ord.map(i=>`<option value="${i}" ${bv===i?'selected':''}>${esc(W.dealt[i].name)} (${esc(W.dealt[i].role)})${W.pts[i]?' · '+fa(W.pts[i])+' امتیاز':''}</option>`).join('')}</select></div>
+  return `<div class="aw awbest"><img src="${IMG(bi)}" alt=""><div class="sp"><b>${bt}</b> <span class="tiny mut">${fa(mxp('best'))} XP</span></div>${ppick('best',bv,ord)}</div>${W.pk==='best'?plist('best',bv,ord):''}
   <p class="tiny mut" style="margin:14px 0 8px">مدال دیگر: در هر بازی فقط <b>یک مدال</b> به <b>یک بازیکن</b> می‌توانید بدهید (اختیاری).</p>
   <div class="omg">${HMED.filter(m=>m[0]!=='best').map(([k,t,img])=>`<button type="button" class="om ${ok===k?'on':''}" data-om="${k}" aria-pressed="${ok===k}"><img src="${IMG(img)}" alt=""><b>${t}</b><span class="cxp">${fa(mxp(k))} XP</span></button>`).join('')}</div>
-  ${ok?`<div class="row" style="margin-top:10px;align-items:center"><span>مدال «${HMED.find(m=>m[0]===ok)[1]}» به:</span><select class="sel" id="opl" aria-label="بازیکن"><option value="">انتخاب بازیکن</option>${ord.map(i=>`<option value="${i}" ${ov===i?'selected':''}>${esc(W.dealt[i].name)} (${esc(W.dealt[i].role)})${W.pts[i]?' · '+fa(W.pts[i])+' امتیاز':''}</option>`).join('')}</select><button type="button" class="btn s" id="orm">حذف مدال</button></div>`:''}`})()}
+  ${ok?`<div class="row" style="margin-top:10px;align-items:center"><span>مدال «${HMED.find(m=>m[0]===ok)[1]}» به:</span>${ppick('opl',ov,ord)}<button type="button" class="btn s" id="orm">حذف مدال</button></div>${W.pk==='opl'?plist('opl',ov,ord):''}`:''}`})()}
   </div>
   <label>توضیحات گرداننده<textarea id="nt" rows="3">${esc(W.notes)}</textarea></label><button class="btn p" id="fin">ذخیره در کارنامه‌ی بازیکنان</button></div>`}
  const cg=W.step>=4?`<div class="livebar"><span><span class="dot"></span>بازی در جریان · ${esc(scOf(W.scen).name)}</span><button class="btn s" id="cg">لغو بازی</button></div>`:'';
  return hostShell('host-new',steps+cg+`<div class="card">${b}</div>`);
 }
+function ppick(id,v,ord){const d=v!=null&&W.dealt[v];return `<button type="button" class="ppk ${W.pk===id?'on':''}" data-pk="${id}" aria-expanded="${W.pk===id}">${d?`<b>${esc(d.name)}</b> <span class="tiny mut">${esc(d.role)}</span>`:'<span class="mut">انتخاب بازیکن</span>'}<span class="ppa">▾</span></button>`}
+function plist(id,v,ord){const reg=ord.filter(i=>W.dealt[i].pid),gst=ord.filter(i=>!W.dealt[i].pid);
+ return `<div class="ppl" role="listbox">${reg.length?'':'<p class="tiny mut" style="margin:4px">هیچ بازیکن دارای شناسه‌ای در این بازی نیست. مدال فقط به بازیکنان دارای شناسه داده می‌شود.</p>'}${reg.map(i=>`<button type="button" class="ppo ${v===i?'on':''}" data-pv="${id}:${i}" role="option" aria-selected="${v===i}"><b>${esc(W.dealt[i].name)}</b><span class="tiny mut">${esc(W.dealt[i].role)}${W.pts[i]?' · '+fa(W.pts[i])+' امتیاز':''}</span></button>`).join('')}${gst.length?`<p class="tiny mut" style="margin:8px 4px 2px;grid-column:1/-1">بدون شناسه (مدال ثبت نمی‌شود): ${gst.map(i=>esc(W.dealt[i].name)).join('، ')}</p>`:''}${v!=null?`<button type="button" class="ppo clr" data-pv="${id}:">برداشتن انتخاب</button>`:''}</div>`}
 function deal(){W.dealt=dealRoles(scOf(W.scen),W.rows.map((r,i)=>{const p=matchP(r.v);return p?{pid:p.id,name:p.name}:{pid:null,name:r.v.trim()||'بازیکن '+fa(i+1)}}));W.rv=0;W.warns={};W.pts={};W.turn=0;W.t5='timer';W.tRun=false;W.tEl=0;W.tStart=0;W.shown=false;const ms=W.dealt.map(d=>({role:d.role,team:d.team,desc:d.desc,img:d.img}));for(let i=ms.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms[i],ms[j]]=[ms[j],ms[i]]}W.masks=ms;W.picked=[]}
 function bindNew(){
  if(!W)return;
@@ -1313,10 +1321,11 @@ function bindNew(){
  const sn=$('#scanN');if(sn)sn.onclick=()=>{const i=W.rows.findIndex(r=>!r.v.trim());if(i<0){toast('همه‌ی خانه‌ها پر است');return}putScan(i)};
  $$('[data-w]').forEach(e=>e.onclick=()=>{const i=+e.dataset.w;W.warns[i]=Math.max(0,(W.warns[i]||0)+ +e.dataset.d);render()});
  const saveF=()=>{if($('#nt'))W.notes=$('#nt').value};
- $$('[data-am]').forEach(e=>e.onchange=()=>{saveF();if(e.value==='')W.med.best=[];else W.med.best=[+e.value];render()});
+ $$('[data-pk]').forEach(e=>e.onclick=()=>{saveF();W.pk=W.pk===e.dataset.pk?null:e.dataset.pk;render()});
+ $$('[data-pv]').forEach(e=>e.onclick=()=>{saveF();const [id,x]=e.dataset.pv.split(':'),i=x===''?null:+x;W.pk=null;if(id==='best')W.med.best=i==null?[]:[i];else{const k=Object.keys(W.med).find(y=>y!=='best');if(k)oneMed(k,i)}render()});
  const oneMed=(k,i)=>{const b=W.med.best||[];W.med={best:b};if(k)W.med[k]=i==null?[]:[i]};
- $$('[data-om]').forEach(e=>e.onclick=()=>{saveF();const k=e.dataset.om,cur=Object.keys(W.med).find(x=>x!=='best');const pi=cur?(W.med[cur]||[])[0]:null;oneMed(k,pi??null);render()});
- const opl=$('#opl');if(opl)opl.onchange=()=>{saveF();const k=Object.keys(W.med).find(x=>x!=='best');oneMed(k,opl.value===''?null:+opl.value);render()};
+ $$('[data-om]').forEach(e=>e.onclick=()=>{saveF();const k=e.dataset.om,cur=Object.keys(W.med).find(x=>x!=='best');const pi=cur?(W.med[cur]||[])[0]:null;oneMed(k,pi??null);if(pi==null)W.pk='opl';render()});
+ 
  const orm=$('#orm');if(orm)orm.onclick=()=>{saveF();oneMed(null);render()};
  $$('[data-mrm]').forEach(e=>e.onclick=()=>{saveF();const [k,i]=e.dataset.mrm.split(':');W.med[k]=(W.med[k]||[]).filter(x=>x!==+i);render()});
  $$('[data-win]').forEach(e=>e.onclick=()=>{saveF();W.winner=e.dataset.win;render()});

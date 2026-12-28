@@ -109,8 +109,8 @@ with sync_playwright() as p:
     hp.click('#nx'); wait(hp, 500)
     hp.evaluate("window.__WSB.W.startedAt-=31*60000"); wait(hp, 300)
     hp.click('#nx'); wait(hp, 600)
-    hp.click('[data-win=city]'); hp.select_option('[data-am=best]', '0'); wait(hp, 200)
-    hp.locator('[data-om=analyst]').click(); wait(hp, 200); hp.select_option('#opl', '1'); wait(hp, 200)
+    hp.click('[data-win=city]'); hp.click('[data-pk=best]');hp.click('[data-pv="best:0"]'); wait(hp, 200)
+    hp.locator('[data-om=analyst]').click(); wait(hp, 200); hp.click('[data-pv="opl:1"]'); wait(hp, 200)
     hp.click('#fin'); wait(hp, 2000)
     hst = api_state(hp)
     games = [g for g in hst['state']['games'] if g['hostId'] == hid]

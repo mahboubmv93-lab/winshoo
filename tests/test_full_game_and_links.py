@@ -43,8 +43,8 @@ with sync_playwright() as p:
     roles=sorted(d['role'] for d in dealt);print('roles10',roles)
     chk('تک‌تیرانداز' not in roles,'bazpors 10 has no sniper')
     pg.clock.fast_forward('31:00');pg.wait_for_timeout(300);pg.click('#nx');pg.wait_for_timeout(300)
-    pg.click('[data-win=city]');pg.select_option('[data-am=best]','0');pg.wait_for_timeout(150)
-    pg.locator('[data-om=analyst]').click();pg.wait_for_timeout(150);pg.select_option('#opl','1');pg.wait_for_timeout(150)
+    pg.click('[data-win=city]');pg.click('[data-pk=best]');pg.click('[data-pv="best:0"]');pg.wait_for_timeout(150)
+    pg.locator('[data-om=analyst]').click();pg.wait_for_timeout(150);pg.click('[data-pv="opl:1"]');pg.wait_for_timeout(150)
     pg.click('#fin');pg.wait_for_timeout(500)
     S1=pg.evaluate(f"JSON.parse(localStorage.getItem('{K}'))")
     g=S1['games'][-1]

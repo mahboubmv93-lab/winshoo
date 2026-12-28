@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.click('#mcl');pg.wait_for_timeout(200);pg.screenshot(path='/tmp/winshoo-v2_done.png',full_page=True)
     for i in range(9): pg.locator('[data-mk]').first.click();pg.click('#mcl')
     pg.wait_for_timeout(200);pg.click('#nx');pg.wait_for_timeout(1300);pg.screenshot(path='/tmp/winshoo-v2_timer.png');pg.click('#tnext');pg.click('[data-t5=pl]');pg.click('[data-pt="3"][data-d="1"]');pg.click('[data-pt="3"][data-d="1"]');pg.click('[data-pt="1"][data-d="1"]');pg.click('[data-w="0"][data-d="1"]');pg.screenshot(path='/tmp/winshoo-v2_pts.png',full_page=True);pg.click('#nx');pg.wait_for_timeout(200);early=pg.locator('[data-am=best]').count();pg.screenshot(path='/tmp/winshoo-v2_early.png');pg.clock.fast_forward('31:00');pg.wait_for_timeout(400);print('early blocked',early==0,pg.inner_text('#nx'));pg.click('#nx');pg.screenshot(path='/tmp/winshoo-v2_res.png',full_page=True)
-    pg.click('[data-win=mafia]');pg.select_option('[data-am=best]','0');pg.wait_for_timeout(150);pg.click('#fin');pg.wait_for_timeout(300)
+    pg.click('[data-win=mafia]');pg.click('[data-pk=best]');pg.click('[data-pv="best:0"]');pg.wait_for_timeout(150);pg.click('#fin');pg.wait_for_timeout(300)
     print('after game',pg.evaluate('location.hash'))
     for t in ['host-scen','host-players','host-reports','host-cafe','host-sub','host-settings','host-support']:
         pg.goto(url+'#'+t);pg.wait_for_timeout(150)
