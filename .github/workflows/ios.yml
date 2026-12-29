@@ -4,8 +4,12 @@ on:
   push:
     paths: ['ios/**', '.github/workflows/ios.yml']
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo actions-ok
   build:
-    runs-on: macos-15
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
       - name: Generate Xcode project
