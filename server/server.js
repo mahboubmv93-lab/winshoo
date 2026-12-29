@@ -23,6 +23,10 @@ const PORT = +process.env.PORT || 3000;
 const BAZAAR_RSA = process.env.BAZAAR_RSA || 'MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwCoTPfire2aCz9hZC73pgCL01UlxFaiabs1b1YcqPCH5DbCp19KxF/oARkpo1dRR9KzsZ8Pnrp7d2uHf3Hqs2i98M52y0ozpnZAiI78aDr7dRjGWQLjxtTOFSCtb61WIpVskGr6H7XLjKPlitWk21gB2niFd+4fBJKgHG+wH/r6LEE1wWmFAPKf5zXNUy48st/2H61h9IlgXa14yWnJwcwo1dPGRhKsHPP2/azfZDECAwEAAQ==';
 const BAZAAR_KEY = BAZAAR_RSA ? '-----BEGIN PUBLIC KEY-----\n' + BAZAAR_RSA.replace(/\s+/g, '').match(/.{1,64}/g).join('\n') + '\n-----END PUBLIC KEY-----\n' : null;
 const BAZAAR_SKUS = ['sub_1m', 'sub_6m', 'sub_12m'];
+// Sibapp (iOS) in-app purchase: app token from the Sibapp developer panel (secret, set on the host only).
+// Package ids of the 1/6/12-month plans are set by the admin in settings (S.settings.sibapp.pkgs).
+const SIBAPP_TOKEN = String(process.env.SIBAPP_TOKEN || '').trim();
+const SIBAPP_API = process.env.SIBAPP_API || 'https://api.sibapp.net/api/v1';
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const COOKIE_SECURE = process.env.COOKIE_SECURE === '1';
@@ -187,6 +191,47 @@ const digits = s => String(s || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸
 const clean = (s, n = 120) => String(s || '').trim().replace(/\s+/g, ' ').slice(0, n);
 function uniqueId(prefix, n, taken) { let v; do { v = prefix + String(crypto.randomInt(0, 10 ** n)).padStart(n, '0'); } while (taken(v)); return v; }
 const allIds = v => S.players.some(p => p.id === v) || S.hosts.some(h => h.uid === v) || S.cafes.some(c => c.uid === v);
+
+function sibappCall(method, p) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(SIBAPP_API + p);
+    const rq = require(u.protocol === 'http:' ? 'http' : 'https').request(u, { method, timeout: 15000, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'Secret-Key': SIBAPP_TOKEN } }, rs => {
+      let d = ''; rs.setEncoding('utf8');
+      rs.on('data', x => { if (d.length < 200000) d += x; });
+      rs.on('end', () => { let j = null; try { j = JSON.parse(d); } catch (e) { j = null; } resolve({ code: rs.statusCode, json: j }); });
+    });
+    rq.on('timeout', () => rq.destroy(new Error('timeout')));
+    rq.on('error', reject);
+    if (method === 'POST') rq.end('{}'); else rq.end();
+  });
+}
+// Reads a Sibapp validate answer without relying on one exact layout: package ids, developer payload and success/failure flags.
+function sibappRead(j) {
+  const r = { ok: false, failed: false, payload: '', pkgs: [] };
+  const GOOD = ['success', 'successful', 'paid', 'done', 'valid', 'verified', 'completed', 'complete', 'ok', 'active', 'purchased'];
+  const BAD = ['failed', 'failure', 'invalid', 'canceled', 'cancelled', 'refunded', 'reversed', 'pending', 'expired', 'error', 'unpaid', 'not_paid'];
+  const walk = (o, key, depth) => {
+    if (depth > 6 || o === null || o === undefined) return;
+    if (Array.isArray(o)) { o.forEach(x => walk(x, key, depth + 1)); return; }
+    if (typeof o === 'object') {
+      for (const [k, v] of Object.entries(o)) {
+        const kl = k.toLowerCase();
+        if (/package/.test(kl) && (typeof v === 'string' || typeof v === 'number')) r.pkgs.push(String(v));
+        if (/package/.test(kl) && v && typeof v === 'object' && !Array.isArray(v)) { for (const f of ['id', 'package_id', 'uuid', 'identifier']) if (v[f] !== undefined) r.pkgs.push(String(v[f])); }
+        if (/payload/.test(kl) && typeof v === 'string') r.payload = v;
+        walk(v, kl, depth + 1);
+      }
+      return;
+    }
+    if (!/^(status|state|result|is_valid|valid|is_paid|paid|success|is_success|verified|is_verified)$/.test(key || '')) return;
+    if (o === true || o === 1) r.ok = true;
+    else if (o === false || o === 0) r.failed = true;
+    else if (typeof o === 'string') { const v = o.toLowerCase(); if (GOOD.includes(v)) r.ok = true; else if (BAD.includes(v)) r.failed = true; }
+  };
+  walk(j, '', 0);
+  if (r.failed) r.ok = false;
+  return r;
+}
 
 function stateFor(who) { return rules.sanitize(S, who); }
 
@@ -356,6 +401,48 @@ async function api(req, res, url) {
     S.notif.push({ to: h.id, date: Date.now(), text: `اشتراک ${t} شما با پرداخت بازار فعال شد.` });
     changed();
     return out(200, { ok: 1, token, subEnd: h.subEnd });
+  }
+
+  if (route === 'POST /api/sibapp') {
+    // Subscription bought with Sibapp in-app purchase (iOS app). The app hands us the purchase id; Sibapp confirms it.
+    if (!who || who.type !== 'host') return out(401, { error: 'ابتدا به‌عنوان گرداننده وارد شوید' });
+    if (!SIBAPP_TOKEN) return out(503, { error: 'پرداخت سیب‌اپ هنوز فعال نشده است' });
+    if (limited(req, 'sibapp', 30, 3600e3)) return out(429, { error: 'too many requests' });
+    const pid = String(body.purchaseId || '').replace(/[^\w-]/g, '').slice(0, 80);
+    if (!pid) return out(400, { error: 'شناسه‌ی خرید معتبر نیست' });
+    S.sibappOrders = S.sibappOrders || [];
+    const prev = S.sibappOrders.find(o => o.purchaseId === pid);
+    if (prev) return prev.hostId === who.id ? out(200, { ok: 1, already: 1, pending: prev.pending ? 1 : undefined }) : out(403, { error: 'این خرید برای حساب دیگری است' });
+    const h = S.hosts.find(x => x.id === who.id);
+    if (!h) return out(404, { error: 'حساب پیدا نشد' });
+    let r;
+    try { r = await sibappCall('GET', '/purchase/' + encodeURIComponent(pid) + '/validate'); }
+    catch (e) { return out(502, { error: 'ارتباط با سیب‌اپ برقرار نشد. چند دقیقه‌ی دیگر دوباره امتحان کنید.' }); }
+    if (r.code === 404 || r.code === 400 || r.code === 422) return out(400, { error: 'خرید در سیب‌اپ پیدا نشد' });
+    if (r.code < 200 || r.code >= 300 || !r.json) return out(502, { error: 'پاسخ سیب‌اپ نامعتبر بود. دوباره امتحان کنید.' });
+    const v = sibappRead(r.json);
+    if (v.failed) return out(400, { error: 'این خرید در سیب‌اپ تأیید نشده است' });
+    if (v.payload && v.payload !== who.id) return out(403, { error: 'این خرید برای حساب دیگری است' });
+    const pkgs = ((S.settings && S.settings.sibapp && S.settings.sibapp.pkgs) || []).map(x => String(x || '').trim());
+    const plan = v.pkgs.map(x => pkgs.indexOf(x)).find(i => i >= 0);
+    const DAY = 864e5, raw = JSON.stringify(r.json).slice(0, 2000);
+    const sure = v.ok && plan !== undefined;
+    S.sibappOrders.push({ purchaseId: pid, hostId: h.id, plan: plan === undefined ? null : plan, date: Date.now(), pending: !sure || undefined, raw });
+    const reqId = 'sb' + crypto.randomBytes(6).toString('hex');
+    if (!sure) {
+      // Sibapp answered but we could not read the plan or status for sure: the admin checks it (approve/reject as usual).
+      S.subReq.push({ id: reqId, hostId: h.id, plan: plan === undefined ? 0 : plan, amount: 0, ref: 'سیب‌اپ ' + pid, card4: '', paidAt: '', receipt: '', status: 'pending', date: Date.now(), via: 'sibapp', raw });
+      changed();
+      return out(200, { ok: 1, pending: 1 });
+    }
+    const months = [1, 6, 12][plan], t = ['یک‌ماهه', 'شش‌ماهه', 'یک‌ساله'][plan];
+    h.subEnd = Math.max(Date.now(), h.subEnd || 0) + months * 30 * DAY; h.active = true;
+    S.subReq.push({ id: reqId, hostId: h.id, plan, amount: 0, ref: 'سیب‌اپ ' + pid, card4: '', paidAt: '', receipt: '', status: 'ok', reason: 'پرداخت درون‌برنامه‌ای سیب‌اپ', date: Date.now(), decided: Date.now(), via: 'sibapp' });
+    S.notif.push({ to: h.id, date: Date.now(), text: `اشتراک ${t} شما با پرداخت سیب‌اپ فعال شد.` });
+    changed();
+    // One-time packages must be consumed so the host can buy again later (needs the server IP on the token; errors ignored).
+    sibappCall('POST', '/purchase/' + encodeURIComponent(pid) + '/consume').catch(() => {});
+    return out(200, { ok: 1, subEnd: h.subEnd });
   }
 
   if (route === 'POST /api/sync') {

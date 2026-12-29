@@ -197,6 +197,18 @@
     // a purchase paid but not registered (app closed, network lost) is sent again on the next start
     setTimeout(() => { try { JSON.parse(window.WinShooBazaar.pending() || '[]').forEach(x => reg(x.data, x.sig, true)); } catch (e) { } }, 4000);
   }
+  /* ---------- Sibapp in-app purchase (only inside the iOS app) ---------- */
+  if (window.WinShooSibapp) {
+    // the app keeps the purchase id until the server has answered for good (paid but unsent purchases retry on next start)
+    const done = id => { try { window.webkit.messageHandlers.sibapp.postMessage({ done: String(id) }); } catch (e) { } };
+    window.wsSibappDone = async id => {
+      try {
+        const r = await call('/api/sibapp', { purchaseId: String(id || '') });
+        done(id); say(r.pending ? 'پرداخت ثبت شد. اشتراک بعد از بررسی مدیر فعال می‌شود.' : r.already ? 'این خرید قبلاً ثبت شده بود.' : 'پرداخت موفق بود و اشتراک شما فعال شد.'); poll();
+      } catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) done(id); say(e.message); }
+    };
+    window.wsSibappMissing = () => say('برای پرداخت، برنامه‌ی سیب‌اپ باید روی گوشی نصب باشد.');
+  }
   window.wsUpload = async (data) => { const r = await call('/api/upload', { data }); return r.url; };
   window.wsPassword = async (data) => { try { await call('/api/password', data); say('رمز عوض شد'); return true; } catch (e) { say(e.message); return false; } };
 

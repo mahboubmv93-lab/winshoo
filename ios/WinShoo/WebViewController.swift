@@ -80,8 +80,12 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, W
 
     // MARK: Sibapp in-app purchase
     func userContentController(_ uc: WKUserContentController, didReceive m: WKScriptMessage) {
-        guard m.name == "sibapp", isOurs(m.frameInfo.request.url ?? Self.home),
-              let d = m.body as? [String: Any], let pkg = d["pkg"] as? String, !pkg.isEmpty else { return }
+        guard m.name == "sibapp", isOurs(m.frameInfo.request.url ?? Self.home), let d = m.body as? [String: Any] else { return }
+        if let done = d["done"] as? String {
+            if UserDefaults.standard.string(forKey: "sibappPurchase") == done { UserDefaults.standard.removeObject(forKey: "sibappPurchase") }
+            return
+        }
+        guard let pkg = d["pkg"] as? String, !pkg.isEmpty else { return }
         let payload = (d["payload"] as? String) ?? ""
         var c = URLComponents()
         c.scheme = "sibapp"; c.host = "package_purchase"
@@ -106,8 +110,9 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, W
 
     func deliverPurchase() {
         guard loaded, let id = UserDefaults.standard.string(forKey: "sibappPurchase") else { return }
-        web.evaluateJavaScript("window.wsSibappDone?(wsSibappDone('\(id)'),1):0") { r, _ in
-            if (r as? Int) == 1 { UserDefaults.standard.removeObject(forKey: "sibappPurchase") }
+        // the page answers with {done: id} once the server has registered it; until then it is retried on each load
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            self.web.evaluateJavaScript("window.wsSibappDone&&wsSibappDone('\(id)');0", completionHandler: nil)
         }
     }
 
