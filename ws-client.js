@@ -10,6 +10,22 @@
   const keyOf = x => (x && (x.id != null ? String(x.id) : x._k != null ? String(x._k) : null));
   const rid = () => Math.random().toString(36).slice(2, 10);
   let base = null, ver = '', sid = '', timer = null, busy = false, pending = false, lastFail = 0;
+  /* ---------- offline: a host's copy of the data and unsent changes are kept on the device ---------- */
+  let OFF = false, dirty = false, sessKey = '';
+  const LS = { get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
+  const serBase = b => ({ live: b.live, settings: b.settings, masterNo: [...b.masterNo], cols: Object.fromEntries(ARR.map(c => [c, [...b[c]]])) });
+  const deserBase = o => { const b = { live: o.live || {}, settings: o.settings || '{}', masterNo: new Set(o.masterNo || []) }; for (const c of ARR) b[c] = new Map((o.cols || {})[c] || []); return b; };
+  const keyFor = sess => sess && sess.type === 'host' ? sess.type + ':' + sess.id : '';
+  function saveOut() { if (!sessKey) return; LS.set('ws-out', { k: sessKey, base: serBase(base), S: B().S, at: Date.now() }); }
+  function bar() {
+    let d = document.getElementById('wsoff');
+    if (!OFF) { if (d) { d.remove(); document.body.style.paddingTop = ''; } return; }
+    if (!d) { d = document.createElement('div'); d.id = 'wsoff'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9998;background:#7a5a10;color:#fff;font-size:12px;line-height:1.5;font-family:inherit;text-align:center;padding:4px 10px'; document.body.appendChild(d); }
+    d.textContent = sessKey ? 'آفلاین: بازی‌ها روی همین دستگاه ذخیره و بعد از وصل شدن اینترنت خودکار ثبت می‌شوند.' : 'اینترنت وصل نیست. اطلاعات بعد از وصل شدن به‌روز می‌شود.';
+    document.body.style.paddingTop = d.offsetHeight + 'px';
+  }
+  function setOff(v) { if (OFF === v) return; OFF = v; bar(); try { B().render(); } catch (e) { } }
+  window.wsOffline = () => OFF || navigator.onLine === false;
 
   function snapshot(st) {
     const b = { live: {}, settings: JSON.stringify(st.settings || {}), masterNo: new Set(st.masterNo || []) };
@@ -59,6 +75,8 @@
     const j = await call('/api/state' + (force ? '' : '?v=' + encodeURIComponent(ver) + '&s=' + encodeURIComponent(sid)));
     if (j.same) return null;
     ver = j.v; sid = j.session ? j.session.type + j.session.id + (j.session.asAdmin ? '*' : '') : '';
+    sessKey = keyFor(j.session);
+    if (sessKey && !j.session.asAdmin) LS.set('ws-state', j); else LS.del('ws-state');
     return j;
   }
   function safeToRender() {
@@ -75,7 +93,7 @@
     const W = B().W, S = B().S;
     if (W && W.startedAt && sess && sess.type === 'host' && st.live[sess.id]) myLive = W;
     if (myLive) st.live[sess.id] = myLive;
-    else if (W && W.startedAt && sess && sess.type === 'host' && !st.live[sess.id]) { B().W = null; say('بازی در حال اجرای شما بسته شد.'); rerender = true; }
+    else if (W && W.startedAt && !W.offline && sess && sess.type === 'host' && !st.live[sess.id]) { B().W = null; say('بازی در حال اجرای شما بسته شد.'); rerender = true; }
     base = snapshot(st);
     // update objects in place, so code that is holding one (an open form) keeps working
     const same = (o, n) => { for (const k of Object.keys(o)) if (!(k in n)) delete o[k]; return Object.assign(o, n); };
@@ -94,8 +112,10 @@
     if (rerender) try { B().render(); } catch (e) { console.error(e); }
   }
   async function poll() {
-    if (document.hidden || busy || pending) return;
-    try { const j = await fetchState(false); if (j) adopt(j, safeToRender()); } catch (e) { }
+    if (busy || pending) return;
+    if (dirty) { schedule(); return; }   // unsent changes go first, so the server's copy never overwrites them
+    if (document.hidden && !OFF) return;
+    try { const j = await fetchState(OFF); setOff(false); if (j) adopt(j, safeToRender()); } catch (e) { if (!e.status) setOff(true); }
   }
 
   /* ---------- sending changes ---------- */
@@ -108,6 +128,8 @@
     busy = true;
     try {
       const r = await call('/api/sync', { ops });
+      const wasOff = OFF; dirty = false; setOff(false); if (!pending) LS.del('ws-out');
+      if (wasOff && !(r.rejected && r.rejected.length)) { say('اینترنت وصل شد و تغییرات آفلاین ثبت شد.'); const j = await fetchState(true); adopt(j, safeToRender()); }
       if (r.rejected && r.rejected.length) {
         console.warn('rejected', r.rejected);
         const why = r.rejected.map(x => x.why);
@@ -120,7 +142,8 @@
     } catch (e) {
       revert(undo);
       if (e.status === 401) { say(e.message); const j = await fetchState(true).catch(() => null); if (j) adopt(j, true); location.hash = 'login'; }
-      else { if (Date.now() - lastFail > 8000) say('ارتباط با سرور برقرار نشد. دوباره تلاش می‌شود…'); lastFail = Date.now(); setTimeout(schedule, 3000); }
+      else if (e.status) { if (Date.now() - lastFail > 8000) say(e.message); lastFail = Date.now(); }
+      else { dirty = true; saveOut(); if (!OFF && sessKey) say('اینترنت وصل نیست. تغییرات روی همین دستگاه نگه داشته می‌شود و بعداً ثبت می‌شود.'); else if (!OFF && Date.now() - lastFail > 8000) say('ارتباط با سرور برقرار نشد. دوباره تلاش می‌شود…'); lastFail = Date.now(); setOff(true); setTimeout(schedule, 5000); }
     } finally { busy = false; }
   }
   window.wsSave = schedule;
@@ -212,20 +235,35 @@
 
   /* ---------- start ---------- */
   async function start() {
-    let j;
+    let j, outBase = null;
+    const out = LS.get('ws-out');
     for (let i = 0; ; i++) {
       try { j = await fetchState(true); break; }
-      catch (e) { if (i === 0) alertBox('در حال اتصال به سرور…'); await new Promise(r => setTimeout(r, Math.min(8000, 1000 * (i + 1)))); }
+      catch (e) {
+        const cached = LS.get('ws-state');
+        if (!e.status && (out || cached)) {   // no internet: open from this device's copy
+          const sess = (cached && cached.session) || null;
+          j = { state: out && sess && keyFor(sess) === out.k ? out.S : cached ? cached.state : out.S, session: sess, v: cached ? cached.v : '' };
+          ver = j.v || ''; sessKey = keyFor(sess); OFF = true; break;
+        }
+        if (i === 0) alertBox('در حال اتصال به سرور…'); await new Promise(r => setTimeout(r, Math.min(8000, 1000 * (i + 1))));
+      }
     }
+    if (out && sessKey && out.k === sessKey) { outBase = deserBase(out.base); if (!OFF) j.state = out.S; dirty = true; }   // changes made offline, not yet sent
+    else if (out) LS.del('ws-out');
     base = snapshot(j.state);
     window.__WS = { state: j.state, session: j.session };
     const src = document.getElementById('wsmain');
     const s = document.createElement('script'); s.textContent = src.textContent; src.remove();
     document.body.appendChild(s);
-    base = snapshot(B().S);
+    base = outBase || snapshot(B().S);
+    bar();
+    if (dirty) setTimeout(schedule, OFF ? 3000 : 300);
     setInterval(poll, 8000);
+    addEventListener('online', () => { if (dirty) schedule(); else poll(); });
+    addEventListener('offline', () => setOff(true));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
-    addEventListener('beforeunload', () => { if (pending) { clearTimeout(timer); flush(); } });
+    addEventListener('beforeunload', () => { if (pending || dirty) { if (sessKey) { const { ops, undo } = diff(B().S); revert(undo); if (ops.length || dirty) saveOut(); } if (pending) { clearTimeout(timer); flush(); } } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

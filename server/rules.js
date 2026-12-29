@@ -217,13 +217,26 @@ function apply(S, who, ops, tools) {
     switch (c) {
       case 'games': {
         if (old || !v || who.type !== 'host' || v.hostId !== me) { no(op, 'games are recorded by their host'); continue; }
-        const h = account(S, 'host', me), lv = S.live[me];
-        if (!lv) { no(op, 'no live game'); continue; }
-        if (Date.now() - (lv._srvStart || 0) < MIN_GAME_MS - 60e3) { no(op, '30 minutes'); continue; }
-        const m = jMonth(Date.now());
+        const h = account(S, 'host', me), lv = S.live[me], now = Date.now();
+        // a game run without internet: the server never saw it start, so it checks the times the host's device recorded
+        const off = v.offline === true && !lv;
+        let at = now;
+        if (off) {
+          const st = +v.startedAt, en = +v.endedAt;
+          if (!(st > 0 && en > st)) { no(op, 'offline times'); continue; }
+          if (en - st < MIN_GAME_MS - 60e3) { no(op, '30 minutes'); continue; }
+          if (en > now + 5 * 60e3 || now - en > 14 * 864e5) { no(op, 'offline too old'); continue; }
+          if (S.games.some(g => g.hostId === me && g.offline && g.startedAt < en && st < g.endedAt)) { no(op, 'offline overlap'); continue; }
+          at = en;
+        } else {
+          if (!lv) { no(op, 'no live game'); continue; }
+          if (now - (lv._srvStart || 0) < MIN_GAME_MS - 60e3) { no(op, '30 minutes'); continue; }
+        }
+        const m = jMonth(at);
         if (S.games.filter(g => g.hostId === me && jMonth(g.date) === m).length >= MAX_MONTH) { no(op, 'monthly cap'); continue; }
         if (!canRun(h)) { no(op, 'subscription'); continue; }
-        const y = clone(v); y.date = Date.now(); y.cafeId = h.cafeId || null; y.cafe = h.cafe;
+        const y = clone(v); y.date = at; y.cafeId = h.cafeId || null; y.cafe = h.cafe;
+        if (off) { y.offline = true; y.startedAt = +v.startedAt; y.endedAt = +v.endedAt; y.syncedAt = now; } else { delete y.offline; delete y.startedAt; delete y.endedAt; }
         if (!subOk(h)) h.freeUsed = (h.freeUsed || 0) + 1;   // counted here so a client can't skip it
         put(y); continue;
       }
@@ -280,7 +293,8 @@ function apply(S, who, ops, tools) {
           if (S.subReq.some(r => r.hostId === me && r.status === 'pending')) { no(op, 'pending exists'); continue; }
           const ref = String(v.ref || '').slice(0, 30), rc = typeof v.receipt === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v.receipt) && v.receipt.length < 600000 ? v.receipt : '';
           const price = +((S.settings || {}).price) || 299000;
-          put({ id: v.id, hostId: me, plan: pl, amount: Math.round(price * m * (100 - d) / 100 / 100) * 100, ref, card4: String(v.card4 || '').replace(/\D/g, '').slice(0, 4), paidAt: String(v.paidAt || '').slice(0, 60), receipt: rc, status: 'pending', date: Date.now() });
+          const pay = (S.settings || {}).pay || {}, to = { card4: String(pay.card || '').replace(/\D/g, '').slice(-4), name: String(pay.name || '').slice(0, 60), bank: String(pay.bank || '').slice(0, 40) };
+          put({ id: v.id, hostId: me, plan: pl, amount: Math.round(price * m * (100 - d) / 100 / 100) * 100, ref, card4: String(v.card4 || '').replace(/\D/g, '').slice(0, 4), paidAt: String(v.paidAt || '').slice(0, 60), receipt: rc, via: 'card', to, status: 'pending', date: Date.now() });
           continue;
         }
         no(op, 'subscription request'); continue;
