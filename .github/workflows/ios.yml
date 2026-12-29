@@ -1,0 +1,31 @@
+name: iOS IPA (Sibapp)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        run: brew install xcodegen && cd ios && xcodegen generate
+      - name: Build (unsigned, Sibapp signs it)
+        run: |
+          cd ios
+          xcodebuild -project WinShoo.xcodeproj -scheme WinShoo -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+          test -d build/Build/Products/Release-iphoneos/WinShoo.app
+      - name: Package IPA
+        run: |
+          cd ios
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/WinShoo.app Payload/
+          zip -qry WinShoo.ipa Payload
+          ls -la WinShoo.ipa
+          /usr/libexec/PlistBuddy -c Print Payload/WinShoo.app/Info.plist | head -60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinShoo-ipa
+          path: ios/WinShoo.ipa
