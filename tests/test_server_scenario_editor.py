@@ -62,7 +62,7 @@ with sync_playwright() as p:
     body = pl.inner_text('body')
     chk('نسخه‌ی نمایشی' not in body and 'نسخه نمایشی' not in body, 'no demo-version text on home')
     strip = pl.inner_text('body')
-    chk('۷ امتیاز' in strip, 'host points shown in best hosts strip')
+    chk('۷ امتیاز' not in strip, 'old host rating points no longer shown on home')
     chk(not errs, f'no page errors {errs[:3]}')
     b.close()
 print('PROBLEMS', P)
