@@ -66,6 +66,11 @@ with sync_playwright() as p:
     chk(d[1]['name'] == 'مهمان یک' and not d[1]['pid'], 'guest name saved for role 2')
     chk(not d[2]['pid'], 'same player cannot be assigned twice')
     hp.screenshot(path='/tmp/t/hx_roles_laptop.png', full_page=True)
+    chk(hp.locator('[data-pt]').count() == 0 and hp.locator('[data-w]').count() == 0, 'no points / warnings buttons')
+    hp.click('[data-out="3"]'); w(hp, 500)
+    chk(hp.locator('[data-out="3"].off').count() == 1 and hp.evaluate("!!window.__WSB.W.out[3]"), 'out toggle turns red (player out)')
+    hp.click('[data-out="3"]'); w(hp, 500)
+    chk(hp.locator('[data-out="3"].off').count() == 0 and hp.evaluate("!window.__WSB.W.out[3]"), 'second tap turns it green again (back in game)')
     w(hp, 1500)
     lv = st(hp)['state']['live'][hid]
     chk(lv['dealt'][0]['pid'] == pid, 'assignment saved to server live game')
