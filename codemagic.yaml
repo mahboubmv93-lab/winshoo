@@ -1,0 +1,26 @@
+# Builds the unsigned iOS app (IPA) for Sibapp. Sibapp signs it, so no Apple account is needed.
+workflows:
+  ios-sibapp:
+    name: iOS IPA (Sibapp)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events: [push]
+      branch_patterns:
+        - pattern: ios-app
+    scripts:
+      - name: Generate Xcode project
+        script: brew install xcodegen && cd ios && xcodegen generate
+      - name: Build unsigned
+        script: |
+          cd ios
+          xcodebuild -project WinShoo.xcodeproj -scheme WinShoo -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        script: |
+          cd ios && rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/WinShoo.app Payload/
+          zip -qry WinShoo.ipa Payload
+    artifacts:
+      - ios/WinShoo.ipa
